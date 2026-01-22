@@ -12,6 +12,7 @@ final class WebRTCManager: NSObject, ObservableObject {
     // MARK: - UI State
     
     @Published var isInCall: Bool = false
+    @Published var currentMatchMode: String = "voice" // "voice" or "text"
     
     // 🔥 COMPATIBILITY FIX: Views expect 'connectionState' to be a String.
     // We keep the internal enum for logic, but expose the String property.
@@ -85,9 +86,15 @@ final class WebRTCManager: NSObject, ObservableObject {
 
     // MARK: - Public API
 
-    func startMatchmaking(userId: String) {
+    // Text Messaging
+    @Published var incomingMessage: ChatMessage?
+    
+    // MARK: - Public API
+
+    func startMatchmaking(userId: String, mode: String = "voice", genderPreference: String? = nil) {
         // Compatibility: Store userId
         self.myUserId = userId
+        self.currentMatchMode = mode
         
         guard canStartMatchmaking else {
             log("Matchmaking ignored: Already active or connecting.")
@@ -98,19 +105,33 @@ final class WebRTCManager: NSObject, ObservableObject {
         _connectionState = .searching
         objectWillChange.send() // Force UI update since _connectionState is wrapped
         
-        // Ensure permissions before proceeding
-        AVAudioSession.sharedInstance().requestRecordPermission { [weak self] granted in
-            guard let self = self else { return }
-            
+        if mode == "text" {
+            // Text Mode: Skip Microphone Logic completely
+            log("Starting Text-Only match")
             Task { @MainActor in
-                if granted {
-                    self.beginConnectionSequence(userId: userId)
-                } else {
-                    self.log("Microphone permission denied.")
-                    self.resetState()
+                self.beginConnectionSequence(userId: userId, mode: mode, genderPreference: genderPreference)
+            }
+        } else {
+            // Voice Mode: Request Mic Permission
+            AVAudioSession.sharedInstance().requestRecordPermission { [weak self] granted in
+                guard let self = self else { return }
+                
+                Task { @MainActor in
+                    if granted {
+                        self.beginConnectionSequence(userId: userId, mode: mode, genderPreference: genderPreference)
+                    } else {
+                        self.log("Microphone permission denied.")
+                        self.resetState()
+                    }
                 }
             }
         }
+    }
+    
+    func sendText(_ text: String) {
+        guard let data = text.data(using: .utf8) else { return }
+        webRTCClient?.sendData(data)
+        // log("Sent text message: \(text)") // Optional verbose logging
     }
     
     func disconnect() {
@@ -125,22 +146,43 @@ final class WebRTCManager: NSObject, ObservableObject {
     
     // MARK: - Connection Logic
     
-    private func beginConnectionSequence(userId: String) {
+    private func beginConnectionSequence(userId: String, mode: String = "voice", genderPreference: String? = nil) {
         // 1. Reset any previous state
         resetState(keepUI: true)
         
-        // 2. Prepare Audio
-        audioSessionManager.configureAudioSession()
-        audioSessionManager.activateSession()
+        // 2. Prepare Audio (Voice Only)
+        if mode == "voice" {
+            audioSessionManager.configureAudioSession()
+            audioSessionManager.activateSession()
+        }
         
-        // 3. Initialize WebRTC
-        webRTCClient = WebRTCClient()
+        // 3. Initialize WebRTC with specific mode
+        // Note: You'll need to update WebRTCClient init to accept mode
+        webRTCClient = WebRTCClient(mode: mode)
         setupWebRTCCallbacks()
+        
+        // Setup text handler
+        webRTCClient?.onMessageReceived = { [weak self] data in
+            guard let self = self, let text = String(data: data, encoding: .utf8) else { return }
+            
+            Task { @MainActor in
+                print("Received text: \(text)")
+                let message = ChatMessage(id: UUID(), text: text, isUser: false, timestamp: Date())
+                self.incomingMessage = message
+            }
+        }
         
         // 4. Connect Signaling
         log("Connecting to signaling server...")
         signalingClient.connect()
-        signalingClient.sendJoinRequest(userId: userId)
+        
+        // Build preferences
+        var preferences: [String: Any]? = nil
+        if let gender = genderPreference {
+            preferences = ["gender": gender]
+        }
+        
+        signalingClient.sendJoinRequest(userId: userId, mode: mode, preferences: preferences)
     }
 
     private func endCall(reason: String) {

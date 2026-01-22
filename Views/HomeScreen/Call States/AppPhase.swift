@@ -11,4 +11,6 @@ enum AppPhase {
     case home
     case searching
     case inCall
+    case textSearching
+    case inChat
 }

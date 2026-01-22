@@ -1,0 +1,6 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/src/generated/prisma
+okayenglish-29620-firebase-adminsdk-fbsvc-4c2f93a0a0.json

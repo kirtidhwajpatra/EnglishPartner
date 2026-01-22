@@ -10,42 +10,39 @@ struct OnboardingAgeView: View {
             showProfileProgress: true,
             onBack: { viewModel.moveToPreviousStep() }
         ) {
-            VStack {
-                Spacer()
+            ZStack {
+                OnboardingBackground()
                 
-                Text("We use this to match you with peers in your age group for comfortable practice.")
-                    .font(.subheadline)
-                    .foregroundColor(.gray)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 40)
-                    .padding(.bottom, 20)
-                
-                // Custom Wheel Picker
-                ZStack {
-                    // Selection Highlight
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color.gray.opacity(0.1))
-                        .frame(height: 60)
+                VStack {
+                    Spacer()
+                    
+                    OnboardingTitle("Provide your age")
+                    
+                    // Liquid Glass Age Display
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 24)
+                            .fill(.ultraThinMaterial) // Liquid Glass effect
+                            .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+                        
+                        Text("\(viewModel.age)")
+                            .font(.system(size: 80, weight: .bold))
+                            .foregroundColor(.ejDarkerGreen)
+                    }
+                    .frame(width: 160, height: 160)
+                    .padding(.bottom, 40)
+                    
+                    // Apple Default Slider
+                    Slider(value: $viewModel.ageDouble, in: 16...100, step: 1)
+                        .accentColor(.ejDarkerGreen)
                         .padding(.horizontal, 40)
                     
-                    Picker("Age", selection: $viewModel.age) {
-                        ForEach(16...100, id: \.self) { age in
-                            Text("\(age)")
-                                .font(.system(size: 32, weight: .bold)) // Large font
-                                .foregroundColor(.ejDarkerGreen)
-                                .tag(age)
-                        }
-                    }
-                    .pickerStyle(.wheel)
-                    .frame(height: 200)
+                    Spacer()
+                    
+                    OnboardingButton(
+                        title: "Submit",
+                        action: { viewModel.completeOnboarding() }
+                    )
                 }
-                
-                Spacer()
-                
-                OnboardingButton(
-                    title: "Next",
-                    action: { viewModel.moveToNextStep() }
-                )
             }
         }
     }

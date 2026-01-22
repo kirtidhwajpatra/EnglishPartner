@@ -2,275 +2,561 @@
 //  HomeView.swift
 //  EnglishJi
 //
-//  Created by Mr SwiftUI on 24/12/25.
+//  Redesigned to match specification - Fixed UI issues
 //
 
 import SwiftUI
 import FirebaseAuth
-import AVFoundation
 
 struct HomeView: View {
-
     @ObservedObject var webRTCManager: WebRTCManager
     
-    // --- 1. INPUTS FROM PARENT ---
+    // Current phase
     let currentPhase: AppPhase
-    let onConnectTap: () -> Void
+    let onConnectTap: (String?) -> Void // Updated to accept optional gender
+    let onTextConnectTap: () -> Void // New action for Text mode
     let onCancelTap: () -> Void
-    let onMessageTap: () -> Void
-    let onGameTap: () -> Void
     
-    // --- 2. LOCAL UI STATES ---
-    @State private var showLearnerMap = false
-    @State private var selectedTab: String = "Call"
-    @State private var showProfile = false
+    @State private var showSettings = false
+    @State private var showVocabulary = false
+    @State private var showGenderSelection = false
     
-    // --- 3. COMPUTED HELPERS ---
-    var isSearching: Bool { currentPhase == .searching }
-    
-    private var derivedFaceState: AIState {
-        if currentPhase == .home { return .idle }
-        if currentPhase == .searching {
-            if webRTCManager.connectionState == "Connected" { return .connected }
-            return .searching
-        }
-        return .idle
-    }
-    
-    // --- 4. LAYOUT MATH ---
-    // 🔥 FIX 1: Reduced Height from 0.55 to 0.50
-    // This prevents the card from being too tall and hitting the tab bar.
-    var cardHeight: CGFloat {
-        // Increased to 0.72 to match the taller look in the design
-        isSearching ? UIScreen.main.bounds.height : UIScreen.main.bounds.height * 0.58
-    }
-    
-    var cardCornerRadius: CGFloat { isSearching ? 0 : 40 }
-    var cardHorizontalPadding: CGFloat { isSearching ? 0 : 24 }
-
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .top) {
+        ZStack {
+            // Background
+            Color.white.ignoresSafeArea()
+            
+            if showVocabulary {
+                PracticeVocabularyView(onBack: {
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                        showVocabulary = false
+                    }
+                })
+                .transition(.move(edge: .trailing))
+                .zIndex(1)
+            } else if currentPhase == .home {
+                // Home Screen - Non-scrollable
+                homeContent
+            } else if currentPhase == .searching {
+                // Searching screen
+                searchingContent
+            }
+            
+            // Settings Menu Overlay
+            if showSettings {
+                settingsOverlay
+                    .zIndex(2)
+            }
+            
+            // Gender Selection Overlay
+            if showGenderSelection {
+                genderSelectionOverlay
+                    .zIndex(2)
+            }
+        }
+        .animation(.spring(response: 0.6, dampingFraction: 0.8), value: currentPhase)
+        .animation(.spring(response: 0.6, dampingFraction: 0.8), value: showVocabulary)
+    }
+    
+    // MARK: - Home Content (Fixed Layout)
+    
+    private var homeContent: some View {
+        VStack(spacing: 0) {
+            // Header with title and profile button
+            // Header with title and profile button
+            ZStack {
+                // Centered Title
+                VStack(spacing: 0) {
+                    Text("Speak")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(.ejDarkerGreen)
+                    Text("English today")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundColor(.ejDarkerGreen)
+                }
+                .padding(.top, 10) // Small adjustment to align visually
                 
-                // MARK: - 1. BACKGROUND LAYER
-                Color(red: 255/255, green: 255/255, blue: 255/255)
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-                
-                // 🔥 DEBUG OVERLAY (User Request)
-                DebugAudioView(webRTC: webRTCManager)
-                    .position(x: 80, y: 60)
-                    .zIndex(999)
-
-                // MARK: - 2. HEADER
-                if !isSearching {
-                    VStack(spacing: 0) {
-                        HStack(spacing: 4) {
-                            Spacer()
-                            
-                            // Search Icon
-                            AnimatedSearchView()
-
-                            // Profile Icon
-                            HandDrawnFaceIcon(onTap: {
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                                    showProfile = true
-                                }
-                            })
+                // Right-aligned Profile Button
+                HStack {
+                    Spacer()
+                    
+                    Button(action: {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            showSettings.toggle()
                         }
-                        .padding(.horizontal, 30)
-                        .padding(.top, 20)
+                    }) {
+                        ZStack {
+                            Circle()
+                                .fill(Color.ejLimeGreen)
+                                .frame(width: 50, height: 50)
+                            
+                            // Simple arc shape for the "smile/face" look in the design
+                            Image(systemName: "face.smiling") 
+                                .font(.system(size: 28))
+                                .foregroundColor(.ejDarkerGreen)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 20) // Reduced from 60 to fix excessive spacing
+            .padding(.bottom, 10)
+            
+            // Main Content Container - distribute space equally
+            VStack(spacing: 8) {
+                
+                // Row 1: Call & Text Cards (Replaces Levels)
+                HStack(spacing: 8) {
+                    // Call Card (Level 1 Style)
+                    Button(action: {
+                        onConnectTap(nil) // Default voice search
+                    }) {
+                        levelCard(title: "Call", color: .ejLimeGreen, textColor: .ejDarkerGreen) {
+                             AICompanionFace(state: .constant(.idle), color: .ejDarkerGreen)
+                                .scaleEffect(0.8)
+                        }
+                    }
+                    
+                    // Text Card (Level 2 Style)
+                    Button(action: onTextConnectTap) {
+                        levelCard(title: "Text", color: .ejDarkerGreen, textColor: .ejLimeGreen) {
+                             AICompanionFace(state: .constant(.idle), color: .ejLimeGreen, isOutlined: true)
+                                .scaleEffect(0.8)
+                        }
+                    }
+                }
+                .frame(maxHeight: .infinity)
+                
+                // Row 2: Magic Reconnect Banner
+                Button(action: {
+                    // Reconnect action
+                }) {
+                    HStack(spacing: 0) {
+                        Image(systemName: "wand.and.stars") // Closest system image to "magic"
+                            .rotationEffect(.degrees(90))
+                            .foregroundColor(.ejLimeGreen)
+                            .font(.system(size: 18))
+                            .padding(.leading, 20)
+                        
+                        Text("Magic reconnect with last caller")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(.ejLimeGreen)
+                            .multilineTextAlignment(.leading)
+                            .padding(.leading, 12)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.9)
                         
                         Spacer()
-                    }
-                    .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
-                    .zIndex(0)
-                }
-
-                // MARK: - 3. THE MAIN CARD (Layer 1)
-                VStack(spacing: 0) {
-                    
-                    // MOVED TITLE HERE
-                    if !isSearching {
-                        Text("Find a partner to\npractice your English")
-                            .font(.system(size: 22, weight: .regular)) // Reduced to 22 for better balance
-                            .multilineTextAlignment(.center)
-                            .foregroundColor(Color.ejDarkerGreen)
-                            .padding(.bottom, 25)
-                            .padding(.top, 50)
-                    }
-                    ZStack(alignment: .bottom) {
-                        // A. Card Background
-                        RoundedRectangle(cornerRadius: cardCornerRadius)
-                            .fill(Color.ejLightGreen)
-//                            .shadow(color: .black.opacity(0.04), radius: 25, y: 10)
                         
-                        // B. CONTENT STACK
-                        VStack(spacing: 0) {
+                        Text("Search")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(.ejDarkerGreen)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
+                            .background(Color.ejLimeGreen)
+                            .clipShape(Capsule())
+                            .padding(.trailing, 10)
+                    }
+                    .frame(height: 70) // Fixed height for banner row
+                    .background(Color.ejDarkerGreen)
+                    // Sharp edges
+                }
+                
+                // Row 3: Feature Cards (Practice & Debate)
+                HStack(spacing: 8) {
+                    // Practice Vocabulary
+                    Button(action: {
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                            showVocabulary = true
+                        }
+                    }) {
+                        featureCard(title: "Practice\nVocabulary", icon: "crown.fill", color: .ejDarkerGreen, iconColor: .ejLimeGreen, textColor: .white)
+                    }
+                    
+                    // Debate a topic
+                    featureCard(title: "Debate\na topic", icon: "sparkles", color: .ejLimeGreen, iconColor: .ejDarkerGreen, textColor: .ejDarkerGreen)
+                }
+                .frame(maxHeight: .infinity)
+                
+                // Row 4: Connect w/ Gender
+                Button(action: {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                        showGenderSelection = true
+                    }
+                }) {
+                    ZStack {
+                        Color.ejDarkerGreen
+                        
+                        VStack(spacing: 12) {
+                            Image(systemName: "mic.fill")
+                                .font(.system(size: 32))
+                                .foregroundColor(.ejLimeGreen)
+                                .padding(12)
+                                .background(
+                                    Circle()
+                                        .stroke(Color.ejLimeGreen, lineWidth: 2)
+                                        .background(Circle().fill(Color.ejLimeGreen.opacity(0.2)))
+                                )
                             
-                            // 1. AI FACE
-                            Spacer()
-                            AICompanionFace(state: .constant(derivedFaceState))
-                                .scaleEffect(isSearching ? 1.6 : 1.9) // Adjusted scale
-                                .padding(.bottom, 20)
-                            Spacer()
-                            
-                            // 2. HOME CONTENT (Hidden when searching)
-                            if !isSearching {
-                                VStack(spacing: 14) {
-                                    
-                                    // Connection Icon
-//                                    VStack(spacing: 4) {
-//                                        Image("PenSignature")
-//                                            .resizable()
-//                                            .aspectRatio(contentMode: .fit)
-//                                            .frame(width: 32, height: 32)
-//                                            .foregroundColor(.gray.opacity(0.6))
-//                                        //                                        .padding(.bottom, )
-//                                            .padding(.top, 20)
-                                        
-                                        // Subtitle Text Removed (Moved to top)
-//                                        Text("Find a partner to\npractice your English")
-//                                            .font(.system(size: 20, weight: .regular))
-//                                            .multilineTextAlignment(.center)
-//                                            .foregroundColor(Color.ejDarkerGreen) // Dark Green Text
-//                                            .padding(.bottom, 20)
-                                        
-//                                    }
-                                    
-                                    // Custom Filters
-                                    HStack(spacing: 0) {
-                                        // 1. Gender
-                                        Button(action: {
-                                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                        }) {
-                                            HStack(spacing: 4) {
-                                                Text("Gender")
-                                                Image(systemName: "chevron.up.chevron.down")
-                                                    .font(.system(size: 10))
-                                            }
-                                            .font(.system(size: 16, weight: .light))
-                                            .foregroundColor(Color.ejDarkerGreen)
-                                        }
-                                        .frame(maxWidth: .infinity)
-                                        
-                                        Divider()
-                                            .frame(height: 20)
-                                            .overlay(Color.ejDarkerGreen.opacity(0.3))
-                                        
-                                        // 2. Level
-                                        Button(action: {
-                                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                        }) {
-                                            HStack(spacing: 4) {
-                                                Text("Level")
-                                                Image(systemName: "chevron.up.chevron.down")
-                                                    .font(.system(size: 10))
-                                            }
-                                            .font(.system(size: 16, weight: .light))
-                                            .foregroundColor(Color.ejDarkerGreen)
-                                        }
-                                        .frame(maxWidth: .infinity)
-                                        
-                                        Divider()
-                                            .frame(height: 20)
-                                            .overlay(Color.ejDarkerGreen.opacity(0.3))
-                                        
-                                        // 3. Country
-                                        Button(action: {
-                                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                        }) {
-                                            HStack(spacing: 4) {
-                                                Text("Country")
-                                                Image(systemName: "chevron.up.chevron.down")
-                                                    .font(.system(size: 10))
-                                            }
-                                            .font(.system(size: 16, weight: .light))
-                                            .foregroundColor(Color.ejDarkerGreen)
-                                        }
-                                        .frame(maxWidth: .infinity)
-                                    }
-                                    .padding(.horizontal, 30) // Increased padding
-                                    .padding(.bottom, 25) // More space above button
-                                    
-                                    
-                                    // "Search" Button
-                                    Button(action: onConnectTap) {
-                                        HStack(spacing: 10) {
-                                            Image("MagicSearch") // Make sure the filename in Assets matches this
-                                                        .renderingMode(.template) // This turns the dark SVG white
-                                                        .resizable()
-                                                        .aspectRatio(contentMode: .fit)
-                                                        .frame(width: 22, height: 20)
-                                            
-                                            Text("Search")
-                                                .font(.system(size: 20, weight: .regular, design: .default))
-                                                .foregroundStyle(Color(red: 241/255, green: 241/255, blue: 241/255))
-                                        }
-                                        .foregroundColor(.white)
-                                        .frame(maxWidth: .infinity)
-                                        .frame(height: 56)
-                                        .background(Color.black)
-                                        .cornerRadius(28)
-                                    }
-                                    .padding(.horizontal, 40)
-                                    
-                                    // Old Filter Button Removed
-//                                    Button(action: {
-//                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-//                                    }) {
-//                                        HStack(spacing: 4) {
-//                                            Image("Filter")
-//                                            Text("Filter")
-//                                                .font(.system(size: 16, weight: .regular) )
-//                                                
-//                                        }
-//                                        .font(.system(size: 14, weight: .medium))
-//                                        .foregroundColor(.gray)
-//                                        .padding(.vertical, 10)
-//                                    }
-                                }
-                                .padding(.bottom, 40) // More bottom padding inside card for the button
-                            }
-                            
-                            // 3. SEARCHING CONTENT
-                            if isSearching {
-                                VStack(spacing: 24) {
-                                    Text(webRTCManager.connectionState.uppercased())
-                                        .font(.caption)
-                                        .fontWeight(.heavy)
-                                        .tracking(1)
-                                        .foregroundColor(.gray.opacity(0.8))
-                                    
-                                    Button(action: onCancelTap) {
-                                        Text("Cancel Search")
-                                            .fontWeight(.semibold)
-                                            .foregroundColor(.red.opacity(0.9))
-                                            .padding(.vertical, 14)
-                                            .padding(.horizontal, 35)
-                                            .background(Color.red.opacity(0.1))
-                                            .clipShape(Capsule())
-                                    }
-                                }
-                                .padding(.bottom, 80)
-                            }
+                            Text("Connect with expected gender")
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundColor(.ejLimeGreen)
                         }
                     }
-                    .frame(height: cardHeight)
-                    .padding(.horizontal, cardHorizontalPadding)
-                    // 🔥 FIX 2: Increased Bottom Padding to 110
-                    // This pushes the whole card UP, clearing the Tab Bar area.
-                    .padding(.bottom, isSearching ? 80 : -28)
-                    .edgesIgnoringSafeArea(isSearching ? .all : [])
+                    // Sharp edges
                 }
-                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .center)
+                .frame(maxHeight: .infinity) // Takes remaining space
             }
-            .ignoresSafeArea(.keyboard)
-            .animation(.spring(response: 0.6, dampingFraction: 0.8), value: currentPhase)
-            .fullScreenCover(isPresented: $showProfile) {
-                ProfileView()
+            .padding(.horizontal, 20)
+            
+            // Footer Info
+            HStack(spacing: 4) {
+                Text("• 40k people are")
+                    .foregroundColor(.gray)
+                Text("available")
+                    .foregroundColor(Color.ejLimeGreen)
+                    .fontWeight(.bold)
+                Text("now!")
+                    .foregroundColor(.gray)
+            }
+            .font(.system(size: 13))
+            .padding(.vertical, 20)
+            .padding(.bottom, 10) // Bottom safe area buffer
+        }
+        .ignoresSafeArea(.all, edges: .bottom) // Allow footer to sit nicely near bottom
+    }
+    
+    // MARK: - Helper Views
+    
+    private func levelCard<Content: View>(title: String, color: Color, textColor: Color, @ViewBuilder content: @escaping () -> Content) -> some View {
+        ZStack {
+            color
+            
+            VStack(spacing: 10) {
+                Spacer()
+                content()
+                    .frame(width: 100, height: 100)
+                Spacer()
+                Text(title)
+                    .font(.system(size: 24, weight: .bold)) // Larger font for Call/Text
+                    .foregroundColor(textColor)
+                    .padding(.bottom, 15)
             }
         }
+        // Sharp edges
     }
+    
+    private func featureCard(title: String, icon: String, color: Color, iconColor: Color, textColor: Color) -> some View {
+        ZStack {
+            color
+            
+            VStack(spacing: 10) {
+                Spacer()
+                Image(systemName: icon)
+                    .font(.system(size: 28))
+                    .foregroundColor(iconColor)
+                
+                Text(title)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(textColor)
+                    .multilineTextAlignment(.center)
+                Spacer()
+            }
+            .padding(.vertical, 10)
+        }
+        // Sharp edges
+    }
+    
+    // MARK: - Settings Overlay
+    
+    private var settingsOverlay: some View {
+        ZStack {
+            // Dimmed background
+            Color.black.opacity(0.3)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        showSettings = false
+                    }
+                }
+            
+            // Settings menu
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    
+                    VStack(alignment: .trailing, spacing: 12) {
+                        // Profile/Account
+                        Button(action: {
+                            // Profile action
+                            showSettings = false
+                        }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "person.circle")
+                                    .font(.system(size: 18))
+                                Text("Profile")
+                                    .font(.system(size: 16, weight: .medium))
+                            }
+                            .foregroundColor(.ejDarkerGreen)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                            .background(Color.white)
+                            .cornerRadius(10)
+                            .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
+                        }
+                        
+                        // Settings
+                        Button(action: {
+                            // Settings action
+                            showSettings = false
+                        }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "gearshape.fill")
+                                    .font(.system(size: 18))
+                                Text("Settings")
+                                    .font(.system(size: 16, weight: .medium))
+                            }
+                            .foregroundColor(.ejDarkerGreen)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                            .background(Color.white)
+                            .cornerRadius(10)
+                            .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
+                        }
+                        
+                        // Help
+                        Button(action: {
+                            // Help action
+                            showSettings = false
+                        }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "questionmark.circle")
+                                    .font(.system(size: 18))
+                                Text("Help")
+                                    .font(.system(size: 16, weight: .medium))
+                            }
+                            .foregroundColor(.ejDarkerGreen)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                            .background(Color.white)
+                            .cornerRadius(10)
+                            .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
+                        }
+                        
+                        // Sign Out
+                        Button(action: {
+                            AuthManager.shared.signOut()
+                            showSettings = false
+                        }) {
+                            HStack(spacing: 12) {
+                                Image(systemName: "rectangle.portrait.and.arrow.right")
+                                    .font(.system(size: 18))
+                                Text("Sign Out")
+                                    .font(.system(size: 16, weight: .medium))
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 12)
+                            .background(Color.red)
+                            .cornerRadius(10)
+                            .shadow(color: .red.opacity(0.3), radius: 5, x: 0, y: 2)
+                        }
+                    }
+                    .padding(.trailing, 20)
+                    .padding(.top, 100)
+                }
+                
+                Spacer()
+            }
+        }
+        .transition(.opacity)
+    }
+    
+    // MARK: - Searching Content
+    
+    private var searchingContent: some View {
+        VStack(spacing: 0) {
+            Spacer()
+            
+            // Mascot with searching animation
+            AICompanionFace(state: .constant(.searching))
+                .scaleEffect(1.5)
+            
+            Spacer()
+            
+            // Status text (Connection Phases)
+            VStack(spacing: 16) {
+                // Phase 3: Connecting (Top of stack)
+                if webRTCManager.connectionState == "Connecting" || webRTCManager.connectionState == "Connected" {
+                    Text("Connecting...")
+                        .font(.system(size: 18, weight: .regular))
+                        .foregroundColor(.gray.opacity(0.8))
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    
+                    // Phase 2: Found Someone
+                    HStack(spacing: 8) {
+                        Text("Found someone 😍")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundColor(.ejDarkerGreen)
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.ejDarkerGreen)
+                    }
+                    .transition(.scale.combined(with: .opacity))
+                }
+                
+                // Phase 1: Searching (Always visible, bottom of stack)
+                HStack(spacing: 8) {
+                    Text("Searching")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundColor(.ejDarkerGreen)
+                    
+                    if webRTCManager.connectionState == "Connecting" || webRTCManager.connectionState == "Connected" {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.ejDarkerGreen)
+                            .transition(.scale)
+                    } else {
+                        // Simple "..." animation could go here, for now just text
+                        Text("...")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundColor(.ejDarkerGreen)
+                    }
+                }
+            }
+            .animation(.spring(response: 0.5, dampingFraction: 0.7), value: webRTCManager.connectionState)
+            .padding(.bottom, 60)
+            
+            // Cancel button
+            Button(action: onCancelTap) {
+                Text("Cancel search")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundColor(Color(red: 1.0, green: 0.294, blue: 0.294)) // #FF4B4B
+                    .padding(.vertical, 16)
+                    .padding(.horizontal, 50)
+                    .background(Color(red: 0.992, green: 0.91, blue: 0.91)) // #FDE8E8
+                    .clipShape(Capsule())
+            }
+            .padding(.bottom, 60)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.white)
+    }
+    // MARK: - Gender Selection Overlay
+    
+    private var genderSelectionOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.4)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        showGenderSelection = false
+                    }
+                }
+            
+            VStack(spacing: 24) {
+                Text("Select expected gender")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(.ejDarkerGreen)
+                    .padding(.top, 10)
+                
+                HStack(spacing: 20) {
+                    // Male Option
+                    Button(action: {
+                        startConnection(gender: "male")
+                    }) {
+                        VStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.ejLimeGreen.opacity(0.1))
+                                    .frame(width: 80, height: 80)
+                                
+                                Text("👨")
+                                    .font(.system(size: 40))
+                            }
+                            
+                            Text("Male")
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundColor(.ejDarkerGreen)
+                        }
+                        .frame(width: 120, height: 140)
+                        .background(Color.white)
+                        .cornerRadius(16)
+                        .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.ejLimeGreen, lineWidth: 1)
+                        )
+                    }
+                    
+                    // Female Option
+                    Button(action: {
+                        startConnection(gender: "female")
+                    }) {
+                        VStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.ejLimeGreen.opacity(0.1))
+                                    .frame(width: 80, height: 80)
+                                
+                                Text("👩")
+                                    .font(.system(size: 40))
+                            }
+                            
+                            Text("Female")
+                                .font(.system(size: 16, weight: .medium))
+                                .foregroundColor(.ejDarkerGreen)
+                        }
+                        .frame(width: 120, height: 140)
+                        .background(Color.white)
+                        .cornerRadius(16)
+                        .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.ejLimeGreen, lineWidth: 1)
+                        )
+                    }
+                }
+                
+                // Any Gender Option
+                Button(action: {
+                    startConnection(gender: nil)
+                }) {
+                    Text("Any Gender")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundColor(.gray)
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 20)
+                        .background(Color.gray.opacity(0.1))
+                        .cornerRadius(20)
+                }
+            }
+            .padding(30)
+            .background(Color.white)
+            .cornerRadius(24)
+            .shadow(radius: 20)
+            .padding(.horizontal, 40)
+        }
+        .transition(.opacity)
+    }
+    
+    private func startConnection(gender: String?) {
+        // Dismiss overlay
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            showGenderSelection = false
+        }
+        
+        // Slight delay to allow animation
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            onConnectTap(gender)
+        }
+    }
+}
+
+#Preview {
+    HomeView(
+        webRTCManager: WebRTCManager(),
+        currentPhase: .home,
+        onConnectTap: { _ in },
+        onTextConnectTap: {},
+        onCancelTap: {}
+    )
 }

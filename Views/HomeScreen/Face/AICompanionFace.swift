@@ -9,8 +9,11 @@ enum AIState {
 }
 
 // MARK: - 2. MAIN COMPONENT
+    // MARK: - 2. MAIN COMPONENT
 struct AICompanionFace: View {
     @Binding var state: AIState
+    var color: Color = .ejDarkerGreen
+    var isOutlined: Bool = false
     
     // Animation States
     @State private var lookOffset: CGSize = .zero
@@ -46,19 +49,20 @@ struct AICompanionFace: View {
             }
             
             // 2. THE FACE BASE (Head) - REPLACED WITH SVG SHAPE
-            SVGStarShape()
-                // 🔥 GRADIENT FACE
-                .fill(
-                    Color.ejDarkerGreen
-                )
-                // Slightly larger frame than the circle to accommodate the shape's indentations
-                .frame(width: 140, height: 140)
-                // Shadow using the brand color
-//                .shadow(color: Color(hex: "8958BD").opacity(0.4), radius: 10, y: 5)
-                // 🔥 THE MAGIC: Head follows eyes (30% strength)
-                .offset(x: lookOffset.width * 0.3, y: lookOffset.height * 0.3)
-                // 🔥 EXTRA COOL: Slight tilt in the direction of look
-                .rotationEffect(.degrees(Double(lookOffset.width) * 0.1))
+            Group {
+                if isOutlined {
+                    SVGStarShape()
+                        .stroke(color, lineWidth: 3)
+                } else {
+                    SVGStarShape()
+                        .fill(color)
+                }
+            }
+            .frame(width: 140, height: 140)
+            // 🔥 THE MAGIC: Head follows eyes (30% strength)
+            .offset(x: lookOffset.width * 0.3, y: lookOffset.height * 0.3)
+            // 🔥 EXTRA COOL: Slight tilt in the direction of look
+            .rotationEffect(.degrees(Double(lookOffset.width) * 0.1))
             
             // 3. THE EYES CONTAINER
             HStack(spacing: 4) {
@@ -187,10 +191,11 @@ struct SmoothEyeView: View {
 struct SVGStarShape: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        // Updated ViewBox dimensions from your new SVG
-        let refWidth: CGFloat = 255.0
-        let refHeight: CGFloat = 251.0
+        // Updated dimensions from new SVG
+        let refWidth: CGFloat = 121.0
+        let refHeight: CGFloat = 119.0
         
+        // Compute ratios
         let scaleX = rect.width / refWidth
         let scaleY = rect.height / refHeight
         let transform = CGAffineTransform(scaleX: scaleX, y: scaleY)
@@ -199,19 +204,35 @@ struct SVGStarShape: Shape {
             return CGPoint(x: x, y: y).applying(transform)
         }
 
-        path.move(to: p(88.6603, 23.5841))
-        path.addCurve(to: p(164.609, 23.5841), control1: p(104.211, -7.86256), control2: p(149.058, -7.86256))
-        path.addCurve(to: p(222.789, 72.4028), control1: p(196.735, 9.49041), control2: p(231.09, 38.3175))
-        path.addLine(to: p(224.871, 73.0121))
-        path.addCurve(to: p(237.725, 145.913), control1: p(257.687, 82.6165), control2: p(265.278, 125.664))
-        path.addCurve(to: p(237.18, 149.003), control1: p(236.747, 146.632), control2: p(236.507, 147.993))
-        path.addCurve(to: p(200.168, 213.11), control1: p(256.146, 177.454), control2: p(234.29, 215.309))
-        path.addLine(to: p(198.003, 212.971))
-        path.addCurve(to: p(126.635, 238.947), control1: p(194.145, 247.84), control2: p(152.003, 263.178))
-        path.addCurve(to: p(55.2663, 212.971), control1: p(101.266, 263.178), control2: p(59.1239, 247.84))
-        path.addCurve(to: p(17.292, 147.198), control1: p(20.2573, 215.227), control2: p(-2.16616, 176.388))
-        path.addCurve(to: p(30.4803, 72.4028), control1: p(-10.9765, 126.422), control2: p(-3.1889, 82.2567))
-        path.addCurve(to: p(88.6603, 23.5841), control1: p(22.1794, 38.3175), control2: p(56.5342, 9.4904))
+        path.move(to: p(42.5205, 11.4131))
+        path.addCurve(to: p(77.6611, 11.4131), control1: p(49.7158, -3.13716), control2: p(70.4658, -3.13714))
+        path.addLine(to: p(77.873, 11.8408))
+        path.addLine(to: p(78.3105, 11.6494))
+        path.addCurve(to: p(105.23, 34.2373), control1: p(93.1751, 5.12835), control2: p(109.071, 18.4662))
+        path.addLine(to: p(105.117, 34.7012))
+        path.addLine(to: p(105.576, 34.8359))
+        path.addLine(to: p(106.563, 35.125))
+        path.addCurve(to: p(112.508, 68.833), control1: p(121.737, 39.5659), control2: p(125.247, 59.4698))
+        path.addCurve(to: p(112.129, 70.9795), control1: p(111.828, 69.3323), control2: p(111.661, 70.2779))
+        path.addCurve(to: p(95.0146, 100.622), control1: p(120.898, 84.1352), control2: p(110.793, 101.639))
+        path.addLine(to: p(93.9873, 100.557))
+        path.addLine(to: p(93.5107, 100.525))
+        path.addLine(to: p(93.458, 101))
+        path.addCurve(to: p(60.4365, 113.02), control1: p(91.6731, 117.134), control2: p(72.1744, 124.231))
+        path.addLine(to: p(60.0908, 112.689))
+        path.addLine(to: p(59.7461, 113.02))
+        path.addCurve(to: p(26.7236, 101), control1: p(48.0082, 124.231), control2: p(28.5085, 117.134))
+        path.addLine(to: p(26.6709, 100.525))
+        path.addLine(to: p(26.1943, 100.557))
+        path.addCurve(to: p(8.62402, 70.123), control1: p(9.99596, 101.6), control2: p(-0.379164, 83.6294))
+        path.addLine(to: p(8.88867, 69.7256))
+        path.addLine(to: p(8.50391, 69.4434))
+        path.addCurve(to: p(14.6064, 34.8359), control1: p(-4.57585, 59.8307), control2: p(-0.97221, 39.3953))
+        path.addLine(to: p(15.0645, 34.7012))
+        path.addLine(to: p(14.9512, 34.2373))
+        path.addCurve(to: p(41.8711, 11.6494), control1: p(11.1106, 18.4663), control2: p(27.0066, 5.12849))
+        path.addLine(to: p(42.3086, 11.8408))
+        path.addLine(to: p(42.5205, 11.4131))
         path.closeSubpath()
 
         return path

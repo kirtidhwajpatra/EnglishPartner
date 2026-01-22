@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import FirebaseAuth
 
 class OnboardingViewModel: ObservableObject {
     // Flow State
@@ -10,12 +11,20 @@ class OnboardingViewModel: ObservableObject {
     @Published var otpCode: String = ""
     @Published var firstName: String = ""
     @Published var age: Int = 18
-    @Published var profileImage: UIImage?
-    @Published var location: String = ""
+    
+    // Auth State
+    @Published var verificationID: String?
+    
+    // Slider Binding Helper
+    var ageDouble: Double {
+        get { Double(age) }
+        set { age = Int(newValue) }
+    }
     
     // UI State
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
+    @Published var showError: Bool = false
     
     enum NavigationDirection {
         case forward
@@ -26,14 +35,10 @@ class OnboardingViewModel: ObservableObject {
     
     enum OnboardingStep: CaseIterable {
         case splash
-        case intro
         case phone
         case otp
         case name
         case age
-        case photo
-        case location
-        case completion
     }
     
     func moveToNextStep() {
@@ -58,58 +63,93 @@ class OnboardingViewModel: ObservableObject {
         }
     }
     
-    // MARK: - API Calls (Stubs for now)
+    // MARK: - Auth Logic
     
     func sendOTP() {
-        isLoading = true
-        // Simulate network delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            self.isLoading = false
-            self.moveToNextStep()
+        // Basic validation
+        let cleanNumber = phoneNumber.replacingOccurrences(of: "-", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard cleanNumber.count >= 10 else {
+            self.errorMessage = "Please enter a valid phone number"
+            self.showError = true
+            return
         }
-    }
-    
-    func signInWithGoogle() {
+        
+        let fullPhoneNumber = "+91" + cleanNumber // Assuming +91 hardcoded for now as per UI
+        
         isLoading = true
         errorMessage = nil
+        showError = false
         
-        AuthManager.shared.signInWithGoogle { [weak self] success in
-            guard let self = self else { return }
-            self.isLoading = false
-            
-            if success {
-                print("Google Sign In Successful")
-                // On success, we assume the user is authenticated. 
-                // We might want to fetch their profile or just assume they are "new" and need to complete onboarding?
-                // Or if they are returning, we might skip onboarding. 
-                // For this flow, let's assume we proceed to next step OR complete if they are already fully registered.
-                // But typically onboarding is for NEW users.
-                // Let's assume we move to Name step if name is missing, or completion.
-                // For now, mirroring previous logic:
-                 AuthManager.shared.completeOnboarding()
-            } else {
-                print("Google Sign In Failed")
-                self.errorMessage = AuthManager.shared.errorMessage
+        PhoneAuthProvider.provider().verifyPhoneNumber(fullPhoneNumber, uiDelegate: nil) { [weak self] verificationID, error in
+            DispatchQueue.main.async {
+                self?.isLoading = false
+                if let error = error {
+                    self?.errorMessage = error.localizedDescription
+                    self?.showError = true
+                    print("Error sending OTP: \(error.localizedDescription)")
+                    return
+                }
+                
+                self?.verificationID = verificationID
+                self?.moveToNextStep()
             }
         }
     }
     
     func verifyOTP() {
+        guard let verificationID = verificationID else {
+            errorMessage = "Verification ID missing. Please request OTP again."
+            showError = true
+            return
+        }
+        
         isLoading = true
-        // Simulate network delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+        errorMessage = nil
+        showError = false
+        
+        let credential = PhoneAuthProvider.provider().credential(
+            withVerificationID: verificationID,
+            verificationCode: otpCode
+        )
+        
+        Auth.auth().signIn(with: credential) { [weak self] authResult, error in
+            DispatchQueue.main.async {
+                self?.isLoading = false
+                if let error = error {
+                    self?.errorMessage = error.localizedDescription
+                    self?.showError = true
+                    print("Error verifying OTP: \(error.localizedDescription)")
+                    return
+                }
+                
+                // Success!
+                print("User signed in: \(authResult?.user.uid ?? "")")
+                // Check if existing user or new user here if needed, or just proceed to profile setup
+                self?.moveToNextStep()
+            }
+        }
+    }
+    
+    func signInWithGoogle() {
+        isLoading = true
+        // Simulate Google Sign In
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             self.isLoading = false
-            self.moveToNextStep()
+            // Skip to name step after Google sign in
+            self.currentStep = .name
         }
     }
     
     func completeOnboarding() {
         isLoading = true
-        // Simulate final registration
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            self.isLoading = false
-            // Notify AuthManager or similar to switch root view
+        // Here you would typically save the user profile (name, age, etc.) to Firestore
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            self?.isLoading = false
+            // Notify AuthManager to switch root view
             AuthManager.shared.completeOnboarding()
+            
+            // Backup notification
+            NotificationCenter.default.post(name: NSNotification.Name("OnboardingCompleted"), object: nil)
         }
     }
 }

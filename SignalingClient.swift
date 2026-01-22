@@ -70,13 +70,19 @@ final class SignalingClient: ObservableObject {
     
     // MARK: - Matchmaking Handlers
     
-    func sendJoinRequest(userId: String) {
-        let payload: [String: Any] = [
+    func sendJoinRequest(userId: String, mode: String = "voice", preferences: [String: Any]? = nil) {
+        var payload: [String: Any] = [
             "type": "join",
-            "userId": userId
+            "userId": userId,
+            "mode": mode
         ]
+        
+        if let preferences = preferences {
+            payload["preferences"] = preferences
+        }
+        
         send(payload)
-        print("[SignalingClient] 📨 Join request sent for user: \(userId)")
+        print("[SignalingClient] 📨 Join request sent for user: \(userId), mode: \(mode), preferences: \(String(describing: preferences))")
     }
     
     func sendSDP(type: String, sdp: String) {

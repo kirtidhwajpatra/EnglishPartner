@@ -9,12 +9,17 @@ final class WebRTCClient: NSObject {
     private let factory: RTCPeerConnectionFactory
     private var peerConnection: RTCPeerConnection?
     
-    // Public for potential UI/Debug usage
+    // Data Channel
+    private var dataChannel: RTCDataChannel?
+    private let dataChannelId = "text"
+    
+    // Public for UI/Debug
     var localAudioTrack: RTCAudioTrack?
     
     // Callbacks
     var onIceCandidate: ((RTCIceCandidate) -> Void)?
     var onLocalAudioLevel: ((Double) -> Void)?
+    var onMessageReceived: ((Data) -> Void)? // Callback for text messages
     
     // MARK: - Constants
     
@@ -44,7 +49,12 @@ final class WebRTCClient: NSObject {
 
     // MARK: - Initialization
     
-    override init() {
+    private let mode: String
+    
+    // MARK: - Initialization
+    
+    init(mode: String = "voice") {
+        self.mode = mode
         self.factory = RTCPeerConnectionFactory()
         super.init()
         setupPeerConnection()
@@ -62,6 +72,12 @@ final class WebRTCClient: NSObject {
     }
     
     private func setupLocalMedia() {
+        // If text mode, skip audio setup completely
+        if mode == "text" {
+            print("[WebRTCClient] Text mode: Skipping audio setup")
+            return
+        }
+        
         // Audio source and track
         // Constraints are nil to allow WebRTC/AudioSessionManager to dictate defaults
         let source = factory.audioSource(with: nil)
@@ -79,6 +95,21 @@ final class WebRTCClient: NSObject {
         print("[WebRTCClient] Local audio track setup complete.")
     }
     
+    // Setup Data Channel (Call this if we are the Offerer / Caller)
+    func setupDataChannel() {
+        let config = RTCDataChannelConfiguration()
+        config.channelId = 0
+        
+        guard let dataChannel = peerConnection?.dataChannel(forLabel: dataChannelId, configuration: config) else {
+            print("[WebRTCClient] Warning: Couldn't create data channel.")
+            return
+        }
+        
+        self.dataChannel = dataChannel
+        self.dataChannel?.delegate = self
+        print("[WebRTCClient] Local Data Channel created: \(dataChannelId)")
+    }
+    
     func setMuted(_ muted: Bool) {
         localAudioTrack?.isEnabled = !muted
     }
@@ -86,9 +117,15 @@ final class WebRTCClient: NSObject {
     // MARK: - Signaling
     
     func createOffer(completion: @escaping (RTCSessionDescription) -> Void) {
+        // Create Data Channel before offer if we are the caller
+        setupDataChannel()
+        
+        // Disable audio in SDP for text mode
+        let receiveAudio = (mode == "voice") ? "true" : "false"
+        
         let constraints = RTCMediaConstraints(
             mandatoryConstraints: [
-                "OfferToReceiveAudio": "true",
+                "OfferToReceiveAudio": receiveAudio,
                 "OfferToReceiveVideo": "false"
             ],
             optionalConstraints: nil
@@ -107,9 +144,12 @@ final class WebRTCClient: NSObject {
     }
     
     func createAnswer(completion: @escaping (RTCSessionDescription) -> Void) {
+        // Disable audio in SDP for text mode
+        let receiveAudio = (mode == "voice") ? "true" : "false"
+
         let constraints = RTCMediaConstraints(
             mandatoryConstraints: [
-                "OfferToReceiveAudio": "true",
+                "OfferToReceiveAudio": receiveAudio,
                 "OfferToReceiveVideo": "false"
             ],
             optionalConstraints: nil
@@ -139,6 +179,18 @@ final class WebRTCClient: NSObject {
         peerConnection?.add(candidate)
     }
     
+    // MARK: - Data Transmission
+    
+    func sendData(_ data: Data) {
+        let buffer = RTCDataBuffer(data: data, isBinary: true)
+        if dataChannel?.readyState == .open {
+            dataChannel?.sendData(buffer)
+            // print("[WebRTCClient] Sent data: \(data.count) bytes")
+        } else {
+            print("[WebRTCClient] Cannot send data. Channel state: \(String(describing: dataChannel?.readyState))")
+        }
+    }
+    
     // MARK: - Stats
     
     func startAudioMonitoring() {
@@ -166,6 +218,9 @@ final class WebRTCClient: NSObject {
     // MARK: - Teardown
     
     func close() {
+        dataChannel?.close()
+        dataChannel = nil
+        
         localAudioTrack?.isEnabled = false
         localAudioTrack = nil
         
@@ -201,5 +256,24 @@ extension WebRTCClient: RTCPeerConnectionDelegate {
     
     func peerConnection(_ peerConnection: RTCPeerConnection, didRemove candidates: [RTCIceCandidate]) {}
     func peerConnectionShouldNegotiate(_ peerConnection: RTCPeerConnection) {}
-    func peerConnection(_ peerConnection: RTCPeerConnection, didOpen dataChannel: RTCDataChannel) {}
+    
+    // Triggered when a remote peer opens a data channel (if we are the Answerer / Receiver)
+    func peerConnection(_ peerConnection: RTCPeerConnection, didOpen dataChannel: RTCDataChannel) {
+        print("[WebRTCClient] Remote Peer opened Data Channel: \(dataChannel.label)")
+        self.dataChannel = dataChannel
+        self.dataChannel?.delegate = self
+    }
+}
+
+// MARK: - RTCDataChannelDelegate
+
+extension WebRTCClient: RTCDataChannelDelegate {
+    func dataChannel(_ dataChannel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
+        print("[WebRTCClient] Received \(buffer.data.count) bytes on channel \(dataChannel.label)")
+        onMessageReceived?(buffer.data)
+    }
+    
+    func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
+        print("[WebRTCClient] Data Channel State Changed: \(dataChannel.readyState.rawValue)")
+    }
 }

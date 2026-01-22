@@ -146,7 +146,10 @@ extension AudioSessionManager: RTCAudioSessionDelegate {
     func audioSessionDidStartPlayOrRecord(_ session: RTCAudioSession) {
         // Enforce our config whenever WebRTC takes control
         print("[AudioSessionManager] WebRTC started play/record. Enforcing config.")
-        configureAudioSession()
+        // CRITICAL FIX: Do NOT call configureAudioSession() here.
+        // It calls lockForConfiguration(), which causes a recursive lock crash (SIGABRT)
+        // because WebRTC already holds the lock or is in a state change during this callback.
+        // configureAudioSession()
     }
     
     func audioSessionDidStopPlayOrRecord(_ session: RTCAudioSession) {

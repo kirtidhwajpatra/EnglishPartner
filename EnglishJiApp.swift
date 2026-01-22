@@ -8,6 +8,7 @@
 
 import SwiftUI
 import FirebaseCore
+import FirebaseAuth
 import GoogleSignIn
 import AVFoundation
 
@@ -33,13 +34,37 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         FirebaseApp.configure()
         configureGlobalAudioSession()
         
+        // 🔥 Connect to backend socket after Firebase auth is ready
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            SocketManager.shared.connect()
+        }
+        
+        application.registerForRemoteNotifications()
+        
         return true
     }
     
     func application(_ app: UIApplication,
                      open url: URL,
                      options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        if Auth.auth().canHandle(url) {
+            return true
+        }
         return GIDSignIn.sharedInstance.handle(url)
+    }
+    
+    func application(_ application: UIApplication,
+                     didReceiveRemoteNotification userInfo: [AnyHashable : Any],
+                     fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        if Auth.auth().canHandleNotification(userInfo) {
+            completionHandler(.noData)
+            return
+        }
+        completionHandler(.newData)
+    }
+    
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Auth.auth().setAPNSToken(deviceToken, type: .prod) // or .sandbox for dev, usually auto-detected or .unknown
     }
     
     private func configureGlobalAudioSession() {

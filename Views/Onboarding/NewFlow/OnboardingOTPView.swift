@@ -14,7 +14,7 @@ struct OnboardingOTPView: View {
             onBack: { viewModel.moveToPreviousStep() }
         ) {
             VStack {
-                OnboardingTitle("Enter OTP")
+                OnboardingTitle("Enter verification code", subtitle: "We sent a code to \(viewModel.phoneNumber)")
                 
                 Spacer()
                 
@@ -28,6 +28,10 @@ struct OnboardingOTPView: View {
                             if newValue.count > otpLength {
                                 viewModel.otpCode = String(newValue.prefix(otpLength))
                             }
+                            // Auto-submit when filled
+                            if newValue.count == otpLength {
+                                viewModel.verifyOTP()
+                            }
                         }
                     
                     // Visual Circles
@@ -37,6 +41,10 @@ struct OnboardingOTPView: View {
                                 Circle()
                                     .fill(Color.gray.opacity(0.1))
                                     .frame(width: 44, height: 44)
+                                    .overlay(
+                                        Circle()
+                                            .stroke(Color.ejDarkerGreen, lineWidth: viewModel.otpCode.count == index ? 2 : 0)
+                                    )
                                 
                                 if viewModel.otpCode.count > index {
                                     let char = String(Array(viewModel.otpCode)[index])
@@ -50,10 +58,29 @@ struct OnboardingOTPView: View {
                 }
                 .onTapGesture { isKeyboardFocused = true }
                 
+                if viewModel.showError, let error = viewModel.errorMessage {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundColor(.red)
+                        .padding(.top, 16)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
+                
+                Button(action: {
+                    viewModel.sendOTP()
+                }) {
+                    Text("Resend Code")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.gray)
+                        .underline()
+                }
+                .padding(.top, 24)
+                
                 Spacer()
                 
                 OnboardingButton(
-                    title: "Submit",
+                    title: "Verify",
                     isDisabled: viewModel.otpCode.count < otpLength,
                     isLoading: viewModel.isLoading,
                     action: { viewModel.verifyOTP() }

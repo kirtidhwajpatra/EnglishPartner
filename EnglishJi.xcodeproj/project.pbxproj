@@ -11,7 +11,6 @@
 		78013F562EE8856800A024FB /* WebRTC.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 78013F532EE884A800A024FB /* WebRTC.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		78013F5B2EE9027300A024FB /* WebRTCManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78013F5A2EE9027300A024FB /* WebRTCManager.swift */; };
 		78013F5D2EE903AE00A024FB /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 78013F5C2EE903AE00A024FB /* FirebaseFirestore */; };
-		7829DEC42F003DBD001E7160 /* GamesCardsGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7829DEC32F003DBD001E7160 /* GamesCardsGrid.swift */; };
 		784D28B42EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 784D28B32EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf */; };
 		785E5A772EE8642300720C40 /* WebRTCConfig.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 785E5A762EE8640300720C40 /* WebRTCConfig.xcconfig */; };
 		787109252EE411D30002AAD5 /* EnglishJiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787109242EE411D30002AAD5 /* EnglishJiApp.swift */; };
@@ -22,6 +21,7 @@
 		787109BE2EE744A70002AAD5 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 787109BD2EE744A70002AAD5 /* GoogleSignInSwift */; };
 		787109C02EE747AD0002AAD5 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 787109BF2EE747AD0002AAD5 /* GoogleService-Info.plist */; };
 		78B3164F2EE9ED70002DCA00 /* WebRTCClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78B3164E2EE9ED70002DCA00 /* WebRTCClient.swift */; };
+		78B434182F1E78A2001FBA74 /* SocketIO in Frameworks */ = {isa = PBXBuildFile; productRef = 78B434172F1E78A2001FBA74 /* SocketIO */; };
 		78C85DB02EF2669F002BE743 /* AudioSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C85DAF2EF2669F002BE743 /* AudioSessionManager.swift */; };
 		78C85DB12EF2684D002BE743 /* SignalingClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78013F582EE9023D00A024FB /* SignalingClient.swift */; };
 /* End PBXBuildFile section */
@@ -44,7 +44,6 @@
 		78013F532EE884A800A024FB /* WebRTC.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = WebRTC.xcframework; sourceTree = "<group>"; };
 		78013F582EE9023D00A024FB /* SignalingClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalingClient.swift; sourceTree = "<group>"; };
 		78013F5A2EE9027300A024FB /* WebRTCManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRTCManager.swift; sourceTree = "<group>"; };
-		7829DEC32F003DBD001E7160 /* GamesCardsGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesCardsGrid.swift; sourceTree = "<group>"; };
 		784D28B32EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FuturaCondensedExtraBoldNormal.ttf; sourceTree = "<group>"; };
 		785E5A762EE8640300720C40 /* WebRTCConfig.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = WebRTCConfig.xcconfig; sourceTree = "<group>"; };
 		787109242EE411D30002AAD5 /* EnglishJiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishJiApp.swift; sourceTree = "<group>"; };
@@ -56,23 +55,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		7829DECA2F004A6A001E7160 /* Exceptions for "TicTacToe" folder in "EnglishJi" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				GameModel.swift,
-				TicTacToeTheme.swift,
-				TicTacToeView.swift,
-				TicTacToeViewModel.swift,
-			);
-			target = 787109202EE411D30002AAD5 /* EnglishJi */;
-		};
-		784D4F692F02FD0400A5C954 /* Exceptions for "Components" folder in "EnglishJi" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				.swift,
-			);
-			target = 787109202EE411D30002AAD5 /* EnglishJi */;
-		};
 		787109672EE4386A0002AAD5 /* Exceptions for "EnglishJi" folder in "EnglishJi" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -81,16 +63,6 @@
 			target = 787109202EE411D30002AAD5 /* EnglishJi */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-		784D4F6A2F02FD0400A5C954 /* Exceptions for "Components" folder in "Compile Sources" phase from "EnglishJi" target */ = {
-			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
-			buildPhase = 7871091D2EE411D30002AAD5 /* Sources */;
-			membershipExceptions = (
-				.swift,
-			);
-		};
-/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		78013F572EE901B200A024FB /* App */ = {
@@ -101,14 +73,6 @@
 		784583DE2EFD810900F98583 /* ViewModel */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ViewModel;
-			sourceTree = "<group>";
-		};
-		784583EB2EFE4A4500F98583 /* TicTacToe */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				7829DECA2F004A6A001E7160 /* Exceptions for "TicTacToe" folder in "EnglishJi" target */,
-			);
-			path = TicTacToe;
 			sourceTree = "<group>";
 		};
 		784D28B52EE84C5E003F70DF /* Fonts */ = {
@@ -131,10 +95,6 @@
 		};
 		7871092F2EE413F20002AAD5 /* Components */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				784D4F692F02FD0400A5C954 /* Exceptions for "Components" folder in "EnglishJi" target */,
-				784D4F6A2F02FD0400A5C954 /* Exceptions for "Components" folder in "Compile Sources" phase from "EnglishJi" target */,
-			);
 			path = Components;
 			sourceTree = "<group>";
 		};
@@ -172,6 +132,7 @@
 			files = (
 				78013F552EE8856800A024FB /* WebRTC.xcframework in Frameworks */,
 				787109B92EE744400002AAD5 /* FirebaseMessaging in Frameworks */,
+				78B434182F1E78A2001FBA74 /* SocketIO in Frameworks */,
 				787109B72EE744400002AAD5 /* FirebaseAuth in Frameworks */,
 				787109BC2EE744A70002AAD5 /* GoogleSignIn in Frameworks */,
 				787109BE2EE744A70002AAD5 /* GoogleSignInSwift in Frameworks */,
@@ -182,20 +143,10 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		784583EA2EFE4A3E00F98583 /* Games */ = {
-			isa = PBXGroup;
-			children = (
-				784583EB2EFE4A4500F98583 /* TicTacToe */,
-				7829DEC32F003DBD001E7160 /* GamesCardsGrid.swift */,
-			);
-			path = Games;
-			sourceTree = "<group>";
-		};
 		787109182EE411D30002AAD5 = {
 			isa = PBXGroup;
 			children = (
 				784D51672F06F40600A5C954 /* Images */,
-				784583EA2EFE4A3E00F98583 /* Games */,
 				784583DE2EFD810900F98583 /* ViewModel */,
 				78013F572EE901B200A024FB /* App */,
 				784D28B52EE84C5E003F70DF /* Fonts */,
@@ -256,6 +207,7 @@
 				787109BB2EE744A70002AAD5 /* GoogleSignIn */,
 				787109BD2EE744A70002AAD5 /* GoogleSignInSwift */,
 				78013F5C2EE903AE00A024FB /* FirebaseFirestore */,
+				78B434172F1E78A2001FBA74 /* SocketIO */,
 			);
 			productName = EnglishJi;
 			productReference = 787109652EE438580002AAD5 /* EnglishJi.app */;
@@ -288,6 +240,7 @@
 			packageReferences = (
 				787109B52EE744400002AAD5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				787109BA2EE744A70002AAD5 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				78B434162F1E78A2001FBA74 /* XCRemoteSwiftPackageReference "socket" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 787109182EE411D30002AAD5;
@@ -321,7 +274,6 @@
 				78C85DB02EF2669F002BE743 /* AudioSessionManager.swift in Sources */,
 				78C85DB12EF2684D002BE743 /* SignalingClient.swift in Sources */,
 				78013F5B2EE9027300A024FB /* WebRTCManager.swift in Sources */,
-				7829DEC42F003DBD001E7160 /* GamesCardsGrid.swift in Sources */,
 				787109252EE411D30002AAD5 /* EnglishJiApp.swift in Sources */,
 				78B3164F2EE9ED70002DCA00 /* WebRTCClient.swift in Sources */,
 			);
@@ -575,6 +527,14 @@
 				minimumVersion = 9.0.0;
 			};
 		};
+		78B434162F1E78A2001FBA74 /* XCRemoteSwiftPackageReference "socket" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/socketio/socket.io-client-swift";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -602,6 +562,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 787109BA2EE744A70002AAD5 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignInSwift;
+		};
+		78B434172F1E78A2001FBA74 /* SocketIO */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 78B434162F1E78A2001FBA74 /* XCRemoteSwiftPackageReference "socket" */;
+			productName = SocketIO;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

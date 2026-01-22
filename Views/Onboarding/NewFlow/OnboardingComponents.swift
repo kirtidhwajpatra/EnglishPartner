@@ -52,19 +52,20 @@ struct OnboardingLayout<Content: View>: View {
                     if direction == .forward {
                         content
                             .transition(.asymmetric(
-                                insertion: .move(edge: .trailing).combined(with: .opacity),
-                                removal: .move(edge: .leading).combined(with: .opacity)
+                                insertion: .move(edge: .trailing),
+                                removal: .move(edge: .leading)
                             ))
                     } else {
                         content
                             .transition(.asymmetric(
-                                insertion: .move(edge: .leading).combined(with: .opacity),
-                                removal: .move(edge: .trailing).combined(with: .opacity)
+                                insertion: .move(edge: .leading),
+                                removal: .move(edge: .trailing)
                             ))
                     }
                 }
                 .id(stepIndex)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .animation(.spring(response: 0.5, dampingFraction: 0.8), value: stepIndex)
             }
         }
     }
