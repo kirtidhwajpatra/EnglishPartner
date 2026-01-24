@@ -421,15 +421,19 @@ struct HomeView: View {
             Spacer()
             
             // Status text (Connection Phases)
+            // Status text (Connection Phases)
+            // Status text (Connection Phases)
             VStack(spacing: 16) {
-                // Phase 3: Connecting (Top of stack)
-                if webRTCManager.connectionState == "Connecting" || webRTCManager.connectionState == "Connected" {
+                // 3. Connecting State (Appears last)
+                if webRTCManager.connectionState == "Connected" {
                     Text("Connecting...")
-                        .font(.system(size: 18, weight: .regular))
-                        .foregroundColor(.gray.opacity(0.8))
-                        .transition(.opacity.combined(with: .move(edge: .top)))
-                    
-                    // Phase 2: Found Someone
+                         .font(.system(size: 20, weight: .medium))
+                         .foregroundColor(.gray.opacity(0.8))
+                         .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+                
+                // 2. Found Someone (Appears middle)
+                if webRTCManager.connectionState == "Connecting" || webRTCManager.connectionState == "Connected" {
                     HStack(spacing: 8) {
                         Text("Found someone 😍")
                             .font(.system(size: 18, weight: .medium))
@@ -440,7 +444,7 @@ struct HomeView: View {
                     .transition(.scale.combined(with: .opacity))
                 }
                 
-                // Phase 1: Searching (Always visible, bottom of stack)
+                // 1. Searching State (Always visible)
                 HStack(spacing: 8) {
                     Text("Searching")
                         .font(.system(size: 18, weight: .medium))
@@ -451,7 +455,6 @@ struct HomeView: View {
                             .foregroundColor(.ejDarkerGreen)
                             .transition(.scale)
                     } else {
-                        // Simple "..." animation could go here, for now just text
                         Text("...")
                             .font(.system(size: 18, weight: .medium))
                             .foregroundColor(.ejDarkerGreen)

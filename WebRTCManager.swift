@@ -196,12 +196,15 @@ final class WebRTCManager: NSObject, ObservableObject {
     }
 
     private func cleanup() {
-        webRTCClient?.close()
+        // 1. Capture blocking resources to close in background
+        let clientToClose = webRTCClient
+        let signalingToDisconnect = signalingClient
+        let audioToDeactivate = audioSessionManager
+        
+        // 2. Clear reference immediately
         webRTCClient = nil
         
-        signalingClient.disconnect()
-        audioSessionManager.deactivateSession()
-        
+        // 3. Update UI state immediately (Main Thread)
         isConnecting = false
         isRemoteDescriptionSet = false
         pendingICECandidates.removeAll()
@@ -213,6 +216,15 @@ final class WebRTCManager: NSObject, ObservableObject {
         // Trigger summary if we actually had a conversation
         if !lastCallPartnerId.isEmpty {
             showCallSummary = true
+        }
+        
+        // 4. Perform blocking cleanup off the Main Thread
+        Task.detached(priority: .userInitiated) {
+            print("[WebRTCManager] Cleanup started in background...")
+            clientToClose?.close()
+            signalingToDisconnect.disconnect()
+            audioToDeactivate.deactivateSession()
+            print("[WebRTCManager] Cleanup finished.")
         }
     }
     
@@ -263,10 +275,15 @@ final class WebRTCManager: NSObject, ObservableObject {
         _connectionState = .connecting
         objectWillChange.send() // Force UI update
 
-        if role == "caller" {
-            webRTCClient?.createOffer { [weak self] offer in
-                self?.signalingClient.sendSDP(type: "offer", sdp: offer.sdp)
-                self?.log("Sent Offer")
+        Task { @MainActor in
+            // Wait 1.5 seconds to let the "Found someone" UI shine
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            
+            if role == "caller" {
+                self.webRTCClient?.createOffer { [weak self] offer in
+                    self?.signalingClient.sendSDP(type: "offer", sdp: offer.sdp)
+                    self?.log("Sent Offer")
+                }
             }
         }
     }
@@ -308,10 +325,17 @@ final class WebRTCManager: NSObject, ObservableObject {
     
     private func transitionToConnected() {
         Task { @MainActor in
-            self.isInCall = true
+            // Update connection state to 'Connected' first so UI shows "Found someone"
             self._connectionState = .connected
-            self.objectWillChange.send() // Force UI update
+            self.objectWillChange.send() // Force UI to show "Found someone/Connecting"
+            
+            // Wait 2 seconds before showing the active call screen
+            // This gives the user time to see the success state
+            try? await Task.sleep(nanoseconds: 2 * 1_000_000_000)
+            
+            self.isInCall = true
             self.webRTCClient?.startAudioMonitoring()
+            self.objectWillChange.send()
         }
     }
 

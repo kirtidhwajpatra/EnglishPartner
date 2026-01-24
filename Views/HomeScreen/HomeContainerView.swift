@@ -61,9 +61,9 @@ struct HomeContainerView: View {
                     // Transition based on what we interpreted as the intent
                     if currentPhase == .textSearching {
                         currentPhase = .inChat
-                    } else if currentPhase == .searching {
-                        currentPhase = .inCall // Or stay searching? Usually search -> inCall
                     }
+                    // For voice (.searching), we wait for isInCall to flip to true
+                    // This prevents showing the white screen during the 2s delay
                 } else if state == "Idle" {
                      // Reset if disconnected
                      if currentPhase == .searching || currentPhase == .textSearching || currentPhase == .inChat {
