@@ -20,6 +20,8 @@ struct HomeView: View {
     @State private var showSettings = false
     @State private var showVocabulary = false
     @State private var showGenderSelection = false
+    @State private var showPaywall = false
+    @State private var showProfile = false
     
     var body: some View {
         ZStack {
@@ -53,7 +55,26 @@ struct HomeView: View {
                 genderSelectionOverlay
                     .zIndex(2)
             }
+            
+            // Pro Paywall Overlay
+            if showPaywall {
+                ProPaywallView(isPresented: $showPaywall, onUpgrade: {
+                    // Simulate upgrade
+                    AuthManager.shared.upgradeToPro()
+                    withAnimation {
+                        showPaywall = false
+                    }
+                    // Auto-start connection after upgrade? Or just close.
+                    // Let's just close for now, user can try again (as per plan logic)
+                })
+                .zIndex(3)
+                .transition(.move(edge: .bottom))
+            }
         }
+        .fullScreenCover(isPresented: $showProfile) {
+            ProfileView()
+        }
+
         .animation(.spring(response: 0.6, dampingFraction: 0.8), value: currentPhase)
         .animation(.spring(response: 0.6, dampingFraction: 0.8), value: showVocabulary)
     }
@@ -64,43 +85,54 @@ struct HomeView: View {
         VStack(spacing: 0) {
             // Header with title and profile button
             // Header with title and profile button
-            ZStack {
-                // Centered Title
-                VStack(spacing: 0) {
-                    Text("Speak")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundColor(.ejDarkerGreen)
-                    Text("English today")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundColor(.ejDarkerGreen)
-                }
-                .padding(.top, 10) // Small adjustment to align visually
-                
-                // Right-aligned Profile Button
-                HStack {
-                    Spacer()
-                    
-                    Button(action: {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                            showSettings.toggle()
-                        }
-                    }) {
-                        ZStack {
-                            Circle()
-                                .fill(Color.ejLimeGreen)
-                                .frame(width: 50, height: 50)
-                            
-                            // Simple arc shape for the "smile/face" look in the design
-                            Image(systemName: "face.smiling") 
-                                .font(.system(size: 28))
-                                .foregroundColor(.ejDarkerGreen)
-                        }
+            // Header
+            HStack {
+                // Left: Profile Button
+                Button(action: {
+                    // Open Profile
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        showProfile = true
+                    }
+                }) {
+                    ZStack {
+                        Circle()
+                            .fill(Color.ejLimeGreen)
+                            .frame(width: 44, height: 44)
+                        
+                        Image(systemName: "face.smiling")
+                            .font(.system(size: 26))
+                            .foregroundColor(.ejDarkerGreen)
                     }
                 }
+                
+                Spacer()
+                
+                // Center: Logo
+                EnglishJiLogoView()
+                    .padding(.bottom, 1)
+                
+                Spacer()
+                
+                // Right: Pro Button
+                Button(action: {
+                    if !AuthManager.shared.isProMember {
+                        withAnimation { showPaywall = true }
+                    } else {
+                        showProfile = true
+                    }
+                }) {
+                    ZStack {
+                        Image(AuthManager.shared.isProMember ? "Pro_color" : "Pro_gray")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 28, height: 28) // Reduced size
+                    }
+                    .frame(width: 44, height: 44)
+                }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20) // Reduced from 60 to fix excessive spacing
-            .padding(.bottom, 10)
+            .padding(.horizontal, 10)
+            .padding(.top, 10)
+            .padding(.bottom, 14)
             
             // Main Content Container - distribute space equally
             VStack(spacing: 8) {
@@ -207,7 +239,7 @@ struct HomeView: View {
                 }
                 .frame(maxHeight: .infinity) // Takes remaining space
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 10)
             
             // Footer Info
             HStack(spacing: 4) {
@@ -290,6 +322,10 @@ struct HomeView: View {
                         Button(action: {
                             // Profile action
                             showSettings = false
+                            // Present Profile View
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                showProfile = true
+                            }
                         }) {
                             HStack(spacing: 12) {
                                 Image(systemName: "person.circle")
@@ -378,9 +414,9 @@ struct HomeView: View {
         VStack(spacing: 0) {
             Spacer()
             
-            // Mascot with searching animation
-            AICompanionFace(state: .constant(.searching))
-                .scaleEffect(1.5)
+            // Sleek Rotating Spinner
+            SearchingSpinnerView()
+                .scaleEffect(1.2)
             
             Spacer()
             
@@ -544,6 +580,17 @@ struct HomeView: View {
             showGenderSelection = false
         }
         
+        // Check for Pro requirement
+        if gender == "female" && !AuthManager.shared.isProMember {
+            // Show paywall after dismissal animation
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                withAnimation {
+                    showPaywall = true
+                }
+            }
+            return
+        }
+        
         // Slight delay to allow animation
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             onConnectTap(gender)
@@ -559,4 +606,21 @@ struct HomeView: View {
         onTextConnectTap: {},
         onCancelTap: {}
     )
+}
+
+struct SearchingSpinnerView: View {
+    @State private var rotation: Double = 0
+    
+    var body: some View {
+        SVGStarShape()
+            // Sleek grayish color matching the image reference
+            .fill(Color(red: 0.85, green: 0.85, blue: 0.85))
+            .frame(width: 140, height: 140)
+            .rotationEffect(.degrees(rotation))
+            .onAppear {
+                withAnimation(.linear(duration: 8).repeatForever(autoreverses: false)) {
+                    rotation = 360
+                }
+            }
+    }
 }

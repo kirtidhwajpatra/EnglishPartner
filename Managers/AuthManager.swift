@@ -15,6 +15,7 @@ import Combine
 class AuthManager: NSObject, ObservableObject {
     @Published var user: User?
     @Published var isOnboardingCompleted: Bool = false
+    @Published var isProMember: Bool = false
     @Published var errorMessage: String = ""
     
     // Singleton instance
@@ -82,5 +83,13 @@ class AuthManager: NSObject, ObservableObject {
     
     func completeOnboarding() {
         self.isOnboardingCompleted = true
+    }
+    
+    func upgradeToPro() {
+        self.isProMember = true
+    }
+    
+    func downgradeToFree() {
+        self.isProMember = false
     }
 }

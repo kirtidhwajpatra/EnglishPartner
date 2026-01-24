@@ -20,6 +20,14 @@ struct EnglishJiApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .onOpenURL { url in
+                    print("[App] Received URL: \(url)")
+                    if Auth.auth().canHandle(url) {
+                        print("[App] Auth handled URL")
+                    } else {
+                        _ = GIDSignIn.sharedInstance.handle(url)
+                    }
+                }
         }
     }
 }
@@ -64,7 +72,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
     
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        Auth.auth().setAPNSToken(deviceToken, type: .prod) // or .sandbox for dev, usually auto-detected or .unknown
+        Auth.auth().setAPNSToken(deviceToken, type: .unknown) // Auto-detects sandbox/prod
     }
     
     private func configureGlobalAudioSession() {

@@ -87,6 +87,11 @@ class OnboardingViewModel: ObservableObject {
                     self?.errorMessage = error.localizedDescription
                     self?.showError = true
                     print("Error sending OTP: \(error.localizedDescription)")
+                    if let nsError = error as NSError? {
+                        print("Error Code: \(nsError.code)")
+                        print("Error Domain: \(nsError.domain)")
+                        print("Error UserInfo: \(nsError.userInfo)")
+                    }
                     return
                 }
                 

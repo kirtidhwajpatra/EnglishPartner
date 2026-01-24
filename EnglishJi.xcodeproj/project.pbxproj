@@ -13,6 +13,7 @@
 		78013F5D2EE903AE00A024FB /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 78013F5C2EE903AE00A024FB /* FirebaseFirestore */; };
 		784D28B42EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 784D28B32EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf */; };
 		785E5A772EE8642300720C40 /* WebRTCConfig.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 785E5A762EE8640300720C40 /* WebRTCConfig.xcconfig */; };
+		786B89292F2458710068AB61 /* EnglishJi.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 786B89282F2458710068AB61 /* EnglishJi.storekit */; };
 		787109252EE411D30002AAD5 /* EnglishJiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787109242EE411D30002AAD5 /* EnglishJiApp.swift */; };
 		787109292EE411D40002AAD5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 787109282EE411D40002AAD5 /* Assets.xcassets */; };
 		787109B72EE744400002AAD5 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 787109B62EE744400002AAD5 /* FirebaseAuth */; };
@@ -46,6 +47,7 @@
 		78013F5A2EE9027300A024FB /* WebRTCManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebRTCManager.swift; sourceTree = "<group>"; };
 		784D28B32EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = FuturaCondensedExtraBoldNormal.ttf; sourceTree = "<group>"; };
 		785E5A762EE8640300720C40 /* WebRTCConfig.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = WebRTCConfig.xcconfig; sourceTree = "<group>"; };
+		786B89282F2458710068AB61 /* EnglishJi.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = EnglishJi.storekit; sourceTree = "<group>"; };
 		787109242EE411D30002AAD5 /* EnglishJiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnglishJiApp.swift; sourceTree = "<group>"; };
 		787109282EE411D40002AAD5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		787109652EE438580002AAD5 /* EnglishJi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EnglishJi.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -146,6 +148,7 @@
 		787109182EE411D30002AAD5 = {
 			isa = PBXGroup;
 			children = (
+				786B89282F2458710068AB61 /* EnglishJi.storekit */,
 				784D51672F06F40600A5C954 /* Images */,
 				784583DE2EFD810900F98583 /* ViewModel */,
 				78013F572EE901B200A024FB /* App */,
@@ -259,6 +262,7 @@
 			files = (
 				787109C02EE747AD0002AAD5 /* GoogleService-Info.plist in Resources */,
 				785E5A772EE8642300720C40 /* WebRTCConfig.xcconfig in Resources */,
+				786B89292F2458710068AB61 /* EnglishJi.storekit in Resources */,
 				787109292EE411D40002AAD5 /* Assets.xcassets in Resources */,
 				784D28B42EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf in Resources */,
 			);
@@ -415,6 +419,7 @@
 				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				CLANG_CXX_STANDARD_LIBRARY_HARDENING = none;
+				CODE_SIGN_ENTITLEMENTS = EnglishJi/EnglishJi.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 8XU7G4WPRA;
@@ -422,7 +427,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = EnglishJi/Info.plist;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "We need access to local network to connect to other devices.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need access to your microphone for calls.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need access to your microphone to let you speak with other users.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -456,6 +461,7 @@
 				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++17";
 				CLANG_CXX_STANDARD_LIBRARY_HARDENING = none;
+				CODE_SIGN_ENTITLEMENTS = EnglishJi/EnglishJi.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 8XU7G4WPRA;
@@ -463,7 +469,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = EnglishJi/Info.plist;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "We need access to local network to connect to other devices.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need access to your microphone for calls.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "We need access to your microphone to let you speak with other users.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
