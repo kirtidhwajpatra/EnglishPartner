@@ -15,7 +15,7 @@ final class AudioSessionManager: NSObject {
     
     private struct AudioConfig {
         static let sampleRate: Double = 48000.0
-        static let ioBufferDuration: TimeInterval = 0.005 // 5ms for low latency
+        static let ioBufferDuration: TimeInterval = 0.02 // 20ms standard for VoIP
     }
     
     override private init() {
@@ -38,7 +38,7 @@ final class AudioSessionManager: NSObject {
         do {
             // Configure strictly for VoIP to avoid issues with standard media playback modes
             try rtcAudioSession.setCategory(AVAudioSession.Category.playAndRecord,
-                                           with: [.allowBluetooth, .allowBluetoothA2DP, .duckOthers])
+                                           with: [.allowBluetooth, .allowBluetoothA2DP, .duckOthers, .defaultToSpeaker])
             try rtcAudioSession.setMode(AVAudioSession.Mode.voiceChat)
             try rtcAudioSession.setPreferredSampleRate(AudioConfig.sampleRate)
             try rtcAudioSession.setPreferredIOBufferDuration(AudioConfig.ioBufferDuration)

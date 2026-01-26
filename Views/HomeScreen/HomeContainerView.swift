@@ -36,6 +36,7 @@ struct HomeContainerView: View {
                     currentPhase: currentPhase,
                     onConnectTap: startMatchmaking,
                     onTextConnectTap: startTextMatchmaking,
+                    onReconnectTap: startReconnectMatchmaking,
                     onCancelTap: cancelSearch
                 )
             }
@@ -97,6 +98,27 @@ struct HomeContainerView: View {
         let userId = UserManager.shared.currentUserId
         // Start REAL text matchmaking
         webRTCManager.startMatchmaking(userId: userId, mode: "text")
+    }
+    
+    func startReconnectMatchmaking() {
+        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        
+        withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
+            currentPhase = .searching
+        }
+        
+        let userId = UserManager.shared.currentUserId
+        
+        // Pass targetUserId if we have it, otherwise it acts as a normal voice search
+        let targetId = webRTCManager.lastCallPartnerId.isEmpty ? nil : webRTCManager.lastCallPartnerId
+        
+        if targetId == nil {
+            print("⚠️ Magic Reconnect: No last partner ID found. Falling back to normal search.")
+        } else {
+             print("✨ Magic Reconnect: Targeting user \(targetId!)")
+        }
+        
+        webRTCManager.startMatchmaking(userId: userId, mode: "voice", targetUserId: targetId)
     }
     
     func cancelSearch() {

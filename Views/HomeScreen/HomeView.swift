@@ -15,6 +15,7 @@ struct HomeView: View {
     let currentPhase: AppPhase
     let onConnectTap: (String?) -> Void // Updated to accept optional gender
     let onTextConnectTap: () -> Void // New action for Text mode
+    let onReconnectTap: () -> Void // New action for Reconnect
     let onCancelTap: () -> Void
     
     @State private var showSettings = false
@@ -22,6 +23,7 @@ struct HomeView: View {
     @State private var showGenderSelection = false
     @State private var showPaywall = false
     @State private var showProfile = false
+    @State private var showNoMatchAlert = false
     
     var body: some View {
         ZStack {
@@ -29,7 +31,7 @@ struct HomeView: View {
             Color.white.ignoresSafeArea()
             
             if showVocabulary {
-                PracticeVocabularyView(onBack: {
+                WordCategoryView(onBack: {
                     withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                         showVocabulary = false
                     }
@@ -69,6 +71,27 @@ struct HomeView: View {
                 })
                 .zIndex(3)
                 .transition(.move(edge: .bottom))
+            }
+            
+            // No Match Alert
+            if showNoMatchAlert {
+                VStack {
+                    Spacer()
+                    HStack(spacing: 12) {
+                        Image(systemName: "exclamationmark.circle.fill")
+                            .foregroundColor(.white)
+                        Text("No recent caller found")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(.white)
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 14)
+                    .background(Color.black.opacity(0.8))
+                    .cornerRadius(30)
+                    .padding(.bottom, 40)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+                .zIndex(4)
             }
         }
         .fullScreenCover(isPresented: $showProfile) {
@@ -161,7 +184,7 @@ struct HomeView: View {
                 
                 // Row 2: Magic Reconnect Banner
                 Button(action: {
-                    // Reconnect action
+                    onReconnectTap()
                 }) {
                     HStack(spacing: 0) {
                         Image(systemName: "wand.and.stars") // Closest system image to "magic"
@@ -435,7 +458,7 @@ struct HomeView: View {
                 // 2. Found Someone (Appears middle)
                 if webRTCManager.connectionState == "Connecting" || webRTCManager.connectionState == "Connected" {
                     HStack(spacing: 8) {
-                        Text("Found someone 😍")
+                        Text(webRTCManager.isReconnecting ? "Yeee! We Found the user" : "Found someone 😍")
                             .font(.system(size: 18, weight: .medium))
                             .foregroundColor(.ejDarkerGreen)
                         Image(systemName: "checkmark.circle.fill")
@@ -446,7 +469,7 @@ struct HomeView: View {
                 
                 // 1. Searching State (Always visible)
                 HStack(spacing: 8) {
-                    Text("Searching")
+                    Text(webRTCManager.isReconnecting ? "Looking for your last caller" : "Searching")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundColor(.ejDarkerGreen)
                     
@@ -607,6 +630,7 @@ struct HomeView: View {
         currentPhase: .home,
         onConnectTap: { _ in },
         onTextConnectTap: {},
+        onReconnectTap: {},
         onCancelTap: {}
     )
 }

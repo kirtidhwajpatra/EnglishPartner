@@ -23,7 +23,9 @@ final class WebRTCManager: NSObject, ObservableObject {
     }
     
     @Published var debugLog: String = ""
+
     @Published var showCallSummary: Bool = false
+    @Published var isReconnecting: Bool = false // Track if this is a targeted reconnect
     
     // Audio Stats
     @Published var currentMicVolume: Double = 0.0
@@ -37,7 +39,12 @@ final class WebRTCManager: NSObject, ObservableObject {
         return webRTCClient?.localAudioTrack?.source.state.rawValue ?? 1
     }
     
-    @Published var lastCallPartnerId: String = ""
+    // Last Partner Persistence
+    @Published var lastCallPartnerId: String = UserDefaults.standard.string(forKey: "kLastCallPartnerId") ?? "" {
+        didSet {
+            UserDefaults.standard.set(lastCallPartnerId, forKey: "kLastCallPartnerId")
+        }
+    }
     
     // 🔥 COMPATIBILITY FIX: Views expect 'myUserId' to be available for CallSummary
     var myUserId: String = ""
@@ -91,10 +98,13 @@ final class WebRTCManager: NSObject, ObservableObject {
     
     // MARK: - Public API
 
-    func startMatchmaking(userId: String, mode: String = "voice", genderPreference: String? = nil) {
+    func startMatchmaking(userId: String, mode: String = "voice", genderPreference: String? = nil, targetUserId: String? = nil) {
         // Compatibility: Store userId
         self.myUserId = userId
         self.currentMatchMode = mode
+        
+        // targeted reconnect logic
+        self.isReconnecting = (targetUserId != nil)
         
         guard canStartMatchmaking else {
             log("Matchmaking ignored: Already active or connecting.")
@@ -109,7 +119,7 @@ final class WebRTCManager: NSObject, ObservableObject {
             // Text Mode: Skip Microphone Logic completely
             log("Starting Text-Only match")
             Task { @MainActor in
-                self.beginConnectionSequence(userId: userId, mode: mode, genderPreference: genderPreference)
+                self.beginConnectionSequence(userId: userId, mode: mode, genderPreference: genderPreference, targetUserId: targetUserId)
             }
         } else {
             // Voice Mode: Request Mic Permission
@@ -118,7 +128,7 @@ final class WebRTCManager: NSObject, ObservableObject {
                 
                 Task { @MainActor in
                     if granted {
-                        self.beginConnectionSequence(userId: userId, mode: mode, genderPreference: genderPreference)
+                        self.beginConnectionSequence(userId: userId, mode: mode, genderPreference: genderPreference, targetUserId: targetUserId)
                     } else {
                         self.log("Microphone permission denied.")
                         self.resetState()
@@ -146,7 +156,7 @@ final class WebRTCManager: NSObject, ObservableObject {
     
     // MARK: - Connection Logic
     
-    private func beginConnectionSequence(userId: String, mode: String = "voice", genderPreference: String? = nil) {
+    private func beginConnectionSequence(userId: String, mode: String = "voice", genderPreference: String? = nil, targetUserId: String? = nil) {
         // 1. Reset any previous state
         resetState(keepUI: true)
         
@@ -182,7 +192,7 @@ final class WebRTCManager: NSObject, ObservableObject {
             preferences = ["gender": gender]
         }
         
-        signalingClient.sendJoinRequest(userId: userId, mode: mode, preferences: preferences)
+        signalingClient.sendJoinRequest(userId: userId, mode: mode, preferences: preferences, targetUserId: targetUserId)
     }
 
     private func endCall(reason: String) {

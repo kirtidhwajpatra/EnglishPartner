@@ -99,7 +99,7 @@ struct VocabularyCard: View {
         }
         .padding()
         .background(Color.white)
-        .cornerRadius(16)
+        .cornerRadius(0)
         .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
