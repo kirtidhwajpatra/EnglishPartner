@@ -32,6 +32,12 @@ final class AudioSessionManager: NSObject {
     /// Configures the audio session for VoIP usage.
     /// Should be called before starting any WebRTC connection.
     func configureAudioSession() {
+        // Skip audio config in SwiftUI Previews to prevent crashes (EXC_BAD_ACCESS)
+        if ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" {
+            print("[AudioSessionManager] Skipping audio config in Preview Mode")
+            return
+        }
+        
         rtcAudioSession.lockForConfiguration()
         defer { rtcAudioSession.unlockForConfiguration() }
         

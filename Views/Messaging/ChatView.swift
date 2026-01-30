@@ -7,9 +7,15 @@ struct ChatView: View {
     @State private var messageText = ""
     @State private var messages: [ChatMessage] = [] // Start empty
     
+    // Safety States
+    @State private var showBlockAlert = false
+    @State private var showReportSheet = false
+    @State private var reportReason = ""
+    @State private var showReportSuccessAlert = false
+    
     var body: some View {
         ZStack {
-            Color.white.ignoresSafeArea()
+            Color.ejBackground.ignoresSafeArea()
             
             VStack(spacing: 0) {
                 // Header
@@ -17,13 +23,33 @@ struct ChatView: View {
                     VStack(alignment: .leading) {
                         Text("Anonymous Chatter")
                             .font(.system(size: 18, weight: .bold))
-                            .foregroundColor(.ejDarkerGreen)
+                            .foregroundColor(.ejTextPrimary)
                         Text("Online")
                             .font(.caption)
                             .foregroundColor(.ejLimeGreen)
                     }
                     
                     Spacer()
+                    
+                    // Safety Menu
+                    Menu {
+                        Button(role: .destructive) {
+                            showBlockAlert = true
+                        } label: {
+                            Label("Block User", systemImage: "hand.raised.fill")
+                        }
+                        
+                        Button {
+                            showReportSheet = true
+                        } label: {
+                            Label("Report User", systemImage: "exclamationmark.bubble.fill")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle.fill")
+                            .font(.system(size: 24))
+                            .foregroundColor(.gray)
+                            .padding(.trailing, 8)
+                    }
                     
                     Button(action: {
                         webRTCManager.disconnect()
@@ -39,7 +65,7 @@ struct ChatView: View {
                     }
                 }
                 .padding()
-                .background(Color.white)
+                .background(Color.ejCardBackground)
                 .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 5)
                 .zIndex(1)
                 
@@ -66,7 +92,7 @@ struct ChatView: View {
                 HStack(spacing: 12) {
                     TextField("Type a message...", text: $messageText)
                         .padding(12)
-                        .background(Color.gray.opacity(0.1))
+                        .background(Color.ejSecondaryBackground)
                         .cornerRadius(20)
                     
                     Button(action: sendMessage) {
@@ -80,7 +106,7 @@ struct ChatView: View {
                     .disabled(messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 .padding()
-                .background(Color.white)
+                .background(Color.ejCardBackground)
                 .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: -5)
             }
         }
@@ -91,6 +117,51 @@ struct ChatView: View {
                     messages.append(msg)
                 }
             }
+        }
+        .alert("Block User", isPresented: $showBlockAlert) {
+            Button("Cancel", role: .cancel) { }
+            Button("Block", role: .destructive) {
+                let partnerId = webRTCManager.lastCallPartnerId
+                if !partnerId.isEmpty {
+                    UserManager.shared.blockUser(blockedUserId: partnerId)
+                    webRTCManager.disconnect()
+                    onEndChat()
+                }
+            }
+        } message: {
+            Text("Are you sure? You won't meet this user again.")
+        }
+        .sheet(isPresented: $showReportSheet) {
+            VStack(spacing: 20) {
+                Text("Report User")
+                    .font(.headline)
+                    .padding(.top)
+                
+                TextField("Reason for reporting...", text: $reportReason)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .padding()
+                
+                Button("Submit Report") {
+                    let partnerId = webRTCManager.lastCallPartnerId
+                    if !partnerId.isEmpty {
+                        UserManager.shared.reportUser(reportedUserId: partnerId, reason: reportReason)
+                        showReportSheet = false
+                        showReportSuccessAlert = true
+                        reportReason = ""
+                    }
+                }
+                .disabled(reportReason.isEmpty)
+                .buttonStyle(.borderedProminent)
+                
+                Spacer()
+            }
+            .padding()
+            .presentationDetents([.medium])
+        }
+        .alert("Report Sent", isPresented: $showReportSuccessAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Thank you for keeping our community safe. We will review this user.")
         }
     }
     
@@ -125,8 +196,8 @@ struct MessageBubble: View {
             
             Text(message.text)
                 .padding(12)
-                .background(message.isUser ? Color.ejDarkerGreen : Color.gray.opacity(0.1))
-                .foregroundColor(message.isUser ? .white : .black)
+                .background(message.isUser ? Color.ejDarkerGreen : Color.ejSecondaryBackground)
+                .foregroundColor(message.isUser ? .white : .ejTextPrimary)
                 .cornerRadius(16)
                 .frame(maxWidth: 250, alignment: message.isUser ? .trailing : .leading)
             

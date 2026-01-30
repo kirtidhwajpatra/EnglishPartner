@@ -98,13 +98,13 @@ final class WebRTCManager: NSObject, ObservableObject {
     
     // MARK: - Public API
 
-    func startMatchmaking(userId: String, mode: String = "voice", genderPreference: String? = nil, targetUserId: String? = nil) {
+    func startMatchmaking(userId: String, mode: String = "voice", genderPreference: String? = nil, targetUserId: String? = nil, isReconnectIntent: Bool = false) {
         // Compatibility: Store userId
         self.myUserId = userId
         self.currentMatchMode = mode
         
         // targeted reconnect logic
-        self.isReconnecting = (targetUserId != nil)
+        self.isReconnecting = isReconnectIntent
         
         guard canStartMatchmaking else {
             log("Matchmaking ignored: Already active or connecting.")
@@ -192,7 +192,10 @@ final class WebRTCManager: NSObject, ObservableObject {
             preferences = ["gender": gender]
         }
         
-        signalingClient.sendJoinRequest(userId: userId, mode: mode, preferences: preferences, targetUserId: targetUserId)
+        // Get blocked users
+        let blockedUsers = UserManager.shared.currentUserProfile?.blockedUsers ?? []
+        
+        signalingClient.sendJoinRequest(userId: userId, mode: mode, preferences: preferences, targetUserId: targetUserId, blockedUsers: blockedUsers)
     }
 
     private func endCall(reason: String) {

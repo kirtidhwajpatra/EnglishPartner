@@ -1,4 +1,5 @@
 import SwiftUI
+import GoogleMobileAds
 
 struct CallInProgressView: View {
 
@@ -15,6 +16,12 @@ struct CallInProgressView: View {
     @State private var isMuted = false
     @State private var isSpeakerOn = false
     
+    // Safety States
+    @State private var showBlockAlert = false
+    @State private var showReportSheet = false
+    @State private var reportReason = ""
+    @State private var showReportSuccessAlert = false
+    
     // Configuration
     let partnerName: String = "Veena Singh"
     let partnerLocation: String = "Delhi, India"
@@ -23,22 +30,50 @@ struct CallInProgressView: View {
     var body: some View {
         ZStack {
             // 1. Background
-            Color.white.ignoresSafeArea()
+            Color.ejBackground.ignoresSafeArea()
             
             // 2. Content
             VStack(spacing: 0) {
                 
-                // --- Ad Placeholder (Top) ---
+                // --- Header (Ad & Safety) ---
+                HStack {
+                    Spacer()
+                    
+                    // Safety Menu
+                    Menu {
+                        Button(role: .destructive) {
+                            showBlockAlert = true
+                        } label: {
+                            Label("Block User", systemImage: "hand.raised.fill")
+                        }
+                        
+                        Button {
+                            showReportSheet = true
+                        } label: {
+                            Label("Report User", systemImage: "exclamationmark.bubble.fill")
+                        }
+                    } label: {
+                        Image(systemName: "exclamationmark.shield.fill")
+                            .font(.system(size: 24))
+                            .foregroundColor(.gray)
+                            .padding()
+                            .background(Color.gray.opacity(0.1))
+                            .clipShape(Circle())
+                    }
+                    .padding(.trailing, 20)
+                    .padding(.top, 20)
+                }
+                
                 Spacer()
                 
-                Rectangle()
-                    .fill(Color(white: 0.9)) // Light gray placeholder
-                    .frame(width: 300, height: 350)
-                    .overlay(
-                        Text("Ad")
-                            .font(.system(size: 20))
-                            .foregroundColor(.gray)
-                    )
+                // Ad Container (Medium Rectangle)
+                if !AuthManager.shared.isProMember {
+                    BannerAdView(adUnitID: AdsManager.shared.callMRECTAdUnitID, adSize: AdSizeMediumRectangle)
+                        .frame(width: 300, height: 250)
+                        .padding(.vertical, 20)
+                } else {
+                    Spacer().frame(height: 50)
+                }
                 
                 Spacer()
 
@@ -48,7 +83,7 @@ struct CallInProgressView: View {
                     // Timer
                     Text(callDuration)
                         .font(.system(size: 36, weight: .regular))
-                        .foregroundColor(Color(hex: "06624A")) // ejDarkerGreen equivalent
+                        .foregroundColor(.ejTextPrimary)
                         .monospacedDigit()
                     
                     // Controls Row (Mic - Wave - Speaker)
@@ -59,7 +94,7 @@ struct CallInProgressView: View {
                         } label: {
                             Image(systemName: isMuted ? "mic.slash.fill" : "mic.fill")
                                 .font(.system(size: 28))
-                                .foregroundColor(Color(hex: "06624A"))
+                                .foregroundColor(.ejAccent)
                         }
                         
                         // Waveform
@@ -72,7 +107,7 @@ struct CallInProgressView: View {
                                 amplitude: isMuted ? 0.0 : 1.0
                             )
                             .stroke(
-                                Color(hex: "06624A"), // ejDarkerGreen
+                                Color.ejAccent, // Deep Green / Lime
                                 style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
                             )
                             .frame(width: 100, height: 20) // Slightly taller
@@ -84,7 +119,7 @@ struct CallInProgressView: View {
                         } label: {
                             Image(systemName: isSpeakerOn ? "speaker.wave.3.fill" : "speaker.wave.3.fill") // Use fill for active?
                                 .font(.system(size: 28))
-                                .foregroundColor(Color(hex: "06624A"))
+                                .foregroundColor(.ejAccent)
                                 .opacity(isSpeakerOn ? 1.0 : 0.5) // Dim if off? Or just consistent? Reference shows both solid. I'll make them solid.
                         }
                     }
@@ -108,6 +143,50 @@ struct CallInProgressView: View {
                 // Home Indicator Spacing
                 Spacer().frame(height: 10)
             }
+        }
+        .alert("Block User", isPresented: $showBlockAlert) {
+            Button("Cancel", role: .cancel) { }
+            Button("Block", role: .destructive) {
+                let partnerId = webRTCManager.lastCallPartnerId
+                if !partnerId.isEmpty {
+                    UserManager.shared.blockUser(blockedUserId: partnerId)
+                    onEndCall() // End call immediately
+                }
+            }
+        } message: {
+            Text("Are you sure? This will end the call and prevent future matches with this user.")
+        }
+        .sheet(isPresented: $showReportSheet) {
+            VStack(spacing: 20) {
+                Text("Report User")
+                    .font(.headline)
+                    .padding(.top)
+                
+                TextField("Reason for reporting...", text: $reportReason)
+                    .textFieldStyle(RoundedBorderTextFieldStyle())
+                    .padding()
+                
+                Button("Submit Report") {
+                    let partnerId = webRTCManager.lastCallPartnerId
+                    if !partnerId.isEmpty {
+                        UserManager.shared.reportUser(reportedUserId: partnerId, reason: reportReason)
+                        showReportSheet = false
+                        showReportSuccessAlert = true
+                        reportReason = ""
+                    }
+                }
+                .disabled(reportReason.isEmpty)
+                .buttonStyle(.borderedProminent)
+                
+                Spacer()
+            }
+            .padding()
+            .presentationDetents([.medium])
+        }
+        .alert("Report Sent", isPresented: $showReportSuccessAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Thank you. We will review this user.")
         }
     }
 

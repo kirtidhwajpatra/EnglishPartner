@@ -18,8 +18,12 @@ struct HomeView: View {
     let onReconnectTap: () -> Void // New action for Reconnect
     let onCancelTap: () -> Void
     
+    @ObservedObject var userManager = UserManager.shared // Observe updates
+    @State private var pendingGender: String? // Store gender for retry after purchase
+    
     @State private var showSettings = false
     @State private var showVocabulary = false
+    @State private var showDebate = false
     @State private var showGenderSelection = false
     @State private var showPaywall = false
     @State private var showProfile = false
@@ -28,13 +32,26 @@ struct HomeView: View {
     var body: some View {
         ZStack {
             // Background
-            Color.white.ignoresSafeArea()
+            Color.ejBackground.ignoresSafeArea()
             
             if showVocabulary {
                 WordCategoryView(onBack: {
                     withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                         showVocabulary = false
                     }
+                })
+                .transition(.move(edge: .trailing))
+                .zIndex(1)
+            } else if showDebate {
+                DebateTopicView(onBack: {
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                        showDebate = false
+                    }
+                }, onStartDebate: { topic in
+                    // Close debate screen
+                    withAnimation { showDebate = false }
+                    // Start generic matchmaking (sending topic as context is V2)
+                    onConnectTap(nil)
                 })
                 .transition(.move(edge: .trailing))
                 .zIndex(1)
@@ -58,16 +75,24 @@ struct HomeView: View {
                     .zIndex(2)
             }
             
-            // Pro Paywall Overlay
+            // Gender Paywall Overlay (Replaces standard Paywall for gender flow context)
             if showPaywall {
-                ProPaywallView(isPresented: $showPaywall, onUpgrade: {
-                    // Simulate upgrade
-                    AuthManager.shared.upgradeToPro()
-                    withAnimation {
-                        showPaywall = false
+                GenderPaywallView(isPresented: $showPaywall, onCreditsPurchased: {
+                    print("Credits bought, retrying connection...")
+                    // Retry connection with the previously selected gender
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        if let gender = pendingGender {
+                            startConnection(gender: gender)
+                        }
                     }
-                    // Auto-start connection after upgrade? Or just close.
-                    // Let's just close for now, user can try again (as per plan logic)
+                }, onProPurchased: {
+                    AuthManager.shared.upgradeToPro()
+                    // Retry connection if Pro purchased
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        if let gender = pendingGender {
+                            startConnection(gender: gender)
+                        }
+                    }
                 })
                 .zIndex(3)
                 .transition(.move(edge: .bottom))
@@ -100,6 +125,9 @@ struct HomeView: View {
 
         .animation(.spring(response: 0.6, dampingFraction: 0.8), value: currentPhase)
         .animation(.spring(response: 0.6, dampingFraction: 0.8), value: showVocabulary)
+        .onAppear {
+            userManager.fetchUserProfile()
+        }
     }
     
     // MARK: - Home Content (Fixed Layout)
@@ -229,7 +257,13 @@ struct HomeView: View {
                     }
                     
                     // Debate a topic
-                    featureCard(title: "Debate\na topic", icon: "sparkles", color: .ejLimeGreen, iconColor: .ejDarkerGreen, textColor: .ejDarkerGreen)
+                    Button(action: {
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                            showDebate = true
+                        }
+                    }) {
+                        featureCard(title: "Debate\na topic", icon: "sparkles", color: .ejLimeGreen, iconColor: .ejDarkerGreen, textColor: .ejDarkerGreen)
+                    }
                 }
                 .frame(maxHeight: .infinity)
                 
@@ -275,8 +309,16 @@ struct HomeView: View {
                     .foregroundColor(.gray)
             }
             .font(.system(size: 13))
-            .padding(.vertical, 20)
-            .padding(.bottom, 10) // Bottom safe area buffer
+            .padding(.vertical, 10)
+            
+            // Banner Ad (Free Users Only)
+            if !AuthManager.shared.isProMember {
+                BannerAdView(adUnitID: AdsManager.shared.bannerAdUnitID)
+                    .frame(width: 320, height: 50)
+                    .padding(.bottom, 5)
+            }
+            
+            Spacer().frame(height: 10) // Bottom buffer
         }
         .ignoresSafeArea(.all, edges: .bottom) // Allow footer to sit nicely near bottom
     }
@@ -356,10 +398,10 @@ struct HomeView: View {
                                 Text("Profile")
                                     .font(.system(size: 16, weight: .medium))
                             }
-                            .foregroundColor(.ejDarkerGreen)
+                            .foregroundColor(.ejTextPrimary)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 12)
-                            .background(Color.white)
+                            .background(Color.ejCardBackground)
                             .cornerRadius(10)
                             .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
                         }
@@ -375,10 +417,10 @@ struct HomeView: View {
                                 Text("Settings")
                                     .font(.system(size: 16, weight: .medium))
                             }
-                            .foregroundColor(.ejDarkerGreen)
+                            .foregroundColor(.ejTextPrimary)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 12)
-                            .background(Color.white)
+                            .background(Color.ejCardBackground)
                             .cornerRadius(10)
                             .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
                         }
@@ -394,10 +436,10 @@ struct HomeView: View {
                                 Text("Help")
                                     .font(.system(size: 16, weight: .medium))
                             }
-                            .foregroundColor(.ejDarkerGreen)
+                            .foregroundColor(.ejTextPrimary)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 12)
-                            .background(Color.white)
+                            .background(Color.ejCardBackground)
                             .cornerRadius(10)
                             .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
                         }
@@ -500,7 +542,7 @@ struct HomeView: View {
             .padding(.bottom, 60)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white)
+        .background(Color.ejBackground)
     }
     // MARK: - Gender Selection Overlay
     
@@ -517,7 +559,7 @@ struct HomeView: View {
             VStack(spacing: 24) {
                 Text("Select expected gender")
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(.ejDarkerGreen)
+                    .foregroundColor(.ejTextPrimary)
                     .padding(.top, 10)
                 
                 HStack(spacing: 20) {
@@ -537,10 +579,10 @@ struct HomeView: View {
                             
                             Text("Male")
                                 .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.ejDarkerGreen)
+                                .foregroundColor(.ejTextPrimary)
                         }
                         .frame(width: 120, height: 140)
-                        .background(Color.white)
+                        .background(Color.ejCardBackground)
                         .cornerRadius(16)
                         .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
                         .overlay(
@@ -565,10 +607,10 @@ struct HomeView: View {
                             
                             Text("Female")
                                 .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.ejDarkerGreen)
+                                .foregroundColor(.ejTextPrimary)
                         }
                         .frame(width: 120, height: 140)
-                        .background(Color.white)
+                        .background(Color.ejCardBackground)
                         .cornerRadius(16)
                         .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
                         .overlay(
@@ -592,7 +634,7 @@ struct HomeView: View {
                 }
             }
             .padding(30)
-            .background(Color.white)
+            .background(Color.ejCardBackground)
             .cornerRadius(24)
             .shadow(radius: 20)
             .padding(.horizontal, 40)
@@ -606,15 +648,31 @@ struct HomeView: View {
             showGenderSelection = false
         }
         
-        // Check for Pro requirement
-        if gender == "female" && !AuthManager.shared.isProMember {
-            // Show paywall after dismissal animation
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                withAnimation {
-                    showPaywall = true
+        let userManager = UserManager.shared
+        let isPro = AuthManager.shared.isProMember
+        let credits = userManager.currentUserProfile?.genderCallCredits ?? 0
+        
+        // Store for retry
+        if gender != nil {
+            self.pendingGender = gender
+        }
+        
+        // Check for Pro requirement or Credits logic
+        if let gender = gender {
+            if !isPro && credits <= 0 {
+                // Show NEW Paywall after dismissal animation
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    withAnimation {
+                        showPaywall = true
+                    }
                 }
+                return
             }
-            return
+            
+            // If user has credits but not Pro, consume credit
+            if !isPro && credits > 0 {
+                userManager.decreaseGenderCredit()
+            }
         }
         
         // Slight delay to allow animation

@@ -13,7 +13,7 @@ struct ThreeStepLearningView: View {
     var body: some View {
         ZStack {
             // Background
-            Color(red: 0.98, green: 0.98, blue: 0.99).ignoresSafeArea()
+            Color.ejBackground.ignoresSafeArea()
             
             if viewModel.currentStep == .success {
                 SuccessView(word: viewModel.currentWord.text) {
@@ -31,15 +31,15 @@ struct ThreeStepLearningView: View {
                         }) {
                             Image(systemName: "xmark")
                                 .font(.system(size: 18, weight: .semibold))
-                                .foregroundColor(.gray)
+                                .foregroundColor(.ejTextSecondary)
                                 .padding(12)
-                                .background(Color.white)
+                                .background(Color.ejCardBackground)
                                 .clipShape(RoundedRectangle(cornerRadius: 12)) // Sharper
                         }
                         Spacer()
                         Text("Learn & Speak")
                             .font(.system(size: 16, weight: .semibold)) // Standard
-                            .foregroundColor(.gray)
+                            .foregroundColor(.ejTextSecondary)
                         Spacer()
                         Spacer().frame(width: 44) // Balance
                     }
@@ -51,7 +51,7 @@ struct ThreeStepLearningView: View {
                     VStack(spacing: 10) {
                         Text(viewModel.currentWord.text)
                             .font(.system(size: 36, weight: .bold)) // Standard
-                            .foregroundColor(Color(hex: "06624A")) // Brand Green
+                            .foregroundColor(.ejTextPrimary) // Brand Green
                             .multilineTextAlignment(.center)
                     }
                     .padding(.bottom, 40)
@@ -73,10 +73,10 @@ struct ThreeStepLearningView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Listen")
                                     .font(.system(size: 18, weight: .bold))
-                                    .foregroundColor(Color(hex: "06624A")) // High contrast
+                                    .foregroundColor(.ejTextPrimary) // High contrast
                                 Text("Tap to hear pronunciation")
                                     .font(.system(size: 14))
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(.ejTextSecondary)
                             }
                             
                             Spacer()
@@ -95,7 +95,7 @@ struct ThreeStepLearningView: View {
                             }
                         }
                         .padding(20)
-                        .background(Color.white)
+                        .background(Color.ejCardBackground)
                         .cornerRadius(4) // Very sharp
                         .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 2) // Stronger shadow for contrast
                         .overlay(
@@ -118,10 +118,10 @@ struct ThreeStepLearningView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text("Speak")
                                         .font(.system(size: 18, weight: .bold))
-                                        .foregroundColor(Color(hex: "06624A"))
+                                        .foregroundColor(.ejTextPrimary)
                                     Text("Tap mic and read aloud")
                                         .font(.system(size: 14))
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(.ejTextSecondary)
                                 }
                                 Spacer()
                             }
@@ -178,7 +178,7 @@ struct ThreeStepLearningView: View {
                             }
                         }
                         .padding(20)
-                        .background(Color.white)
+                        .background(Color.ejCardBackground)
                         .cornerRadius(4) // Very sharp
                         .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 2)
                         .overlay(

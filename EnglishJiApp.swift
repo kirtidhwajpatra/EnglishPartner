@@ -72,7 +72,18 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
     
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        Auth.auth().setAPNSToken(deviceToken, type: .unknown) // Auto-detects sandbox/prod
+        let tokenParts = deviceToken.map { data in String(format: "%02.2hhx", data) }
+        let token = tokenParts.joined()
+        print("[AppDelegate] 🟢 Successfully registered for APNs. Token: \(token.prefix(10))...")
+        
+        // With Proxy Enabled, we can try .unknown or let Firebase handle it swizzled.
+        // Explicitly setting .unknown is safer if we keep this delegate method.
+        Auth.auth().setAPNSToken(deviceToken, type: .unknown)
+        print("[AppDelegate] Set APNs token type to UNKNOWN (Auto-Detect)")
+    }
+    
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        print("[AppDelegate] 🔴 Failed to register for remote notifications: \(error.localizedDescription)")
     }
     
     private func configureGlobalAudioSession() {

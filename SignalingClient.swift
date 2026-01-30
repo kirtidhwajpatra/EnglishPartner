@@ -70,7 +70,7 @@ final class SignalingClient: ObservableObject {
     
     // MARK: - Matchmaking Handlers
     
-    func sendJoinRequest(userId: String, mode: String = "voice", preferences: [String: Any]? = nil, targetUserId: String? = nil) {
+    func sendJoinRequest(userId: String, mode: String = "voice", preferences: [String: Any]? = nil, targetUserId: String? = nil, blockedUsers: [String] = []) {
         var payload: [String: Any] = [
             "type": "join",
             "userId": userId,
@@ -85,8 +85,12 @@ final class SignalingClient: ObservableObject {
             payload["targetUserId"] = targetUserId
         }
         
+        if !blockedUsers.isEmpty {
+            payload["blockedUsers"] = blockedUsers
+        }
+        
         send(payload)
-        print("[SignalingClient] 📨 Join request sent for user: \(userId), mode: \(mode), target: \(targetUserId ?? "none")")
+        print("[SignalingClient] 📨 Join request sent for user: \(userId), mode: \(mode), blocked: \(blockedUsers.count)")
     }
     
     func sendSDP(type: String, sdp: String) {

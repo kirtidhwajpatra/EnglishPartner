@@ -17,7 +17,7 @@ struct HomeContainerView: View {
     var body: some View {
         ZStack {
             // Background
-            Color.white.ignoresSafeArea()
+            Color.ejBackground.ignoresSafeArea()
 
             // Main content based on phase
             if currentPhase == .inCall {
@@ -118,7 +118,7 @@ struct HomeContainerView: View {
              print("✨ Magic Reconnect: Targeting user \(targetId!)")
         }
         
-        webRTCManager.startMatchmaking(userId: userId, mode: "voice", targetUserId: targetId)
+        webRTCManager.startMatchmaking(userId: userId, mode: "voice", targetUserId: targetId, isReconnectIntent: true)
     }
     
     func cancelSearch() {

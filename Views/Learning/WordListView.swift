@@ -10,7 +10,7 @@ struct WordListView: View {
     var body: some View {
         ZStack {
             // Background
-            Color(red: 0.98, green: 0.98, blue: 0.99).ignoresSafeArea()
+            Color.ejBackground.ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 0) {
                 // Header
@@ -20,9 +20,9 @@ struct WordListView: View {
                     }) {
                         Image(systemName: "arrow.left")
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(Color(hex: "06624A"))
+                            .foregroundColor(.ejTextPrimary)
                             .padding(12)
-                            .background(Color.white)
+                            .background(Color.ejCardBackground)
                             .clipShape(RoundedRectangle(cornerRadius: 8)) // Sharp
                             .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2) // Contrast
                             .overlay(
@@ -37,7 +37,7 @@ struct WordListView: View {
                 
                 Text(category.name)
                     .font(.system(size: 28, weight: .bold)) // Standard font
-                    .foregroundColor(Color(hex: "06624A"))
+                    .foregroundColor(.ejTextPrimary)
                     .padding(.horizontal, 24)
                     .padding(.top, 20)
                     .padding(.bottom, 30)
@@ -54,7 +54,7 @@ struct WordListView: View {
                                     // Index Circle
                                     ZStack {
                                         RoundedRectangle(cornerRadius: 4) // Sharp
-                                            .fill(isLearned ? Color(hex: "BDE00E") : Color.gray.opacity(0.1))
+                                            .fill(isLearned ? Color(hex: "BDE00E") : Color.ejSecondaryBackground)
                                             .frame(width: 32, height: 32)
                                         
                                         if isLearned {
@@ -64,13 +64,13 @@ struct WordListView: View {
                                         } else {
                                             Text("\(index + 1)")
                                                 .font(.system(size: 14, weight: .bold)) // Standard
-                                                .foregroundColor(.gray)
+                                                .foregroundColor(.ejTextSecondary)
                                         }
                                     }
                                     
                                     Text(word.text)
                                         .font(.system(size: 18, weight: .semibold)) // Standard
-                                        .foregroundColor(Color(hex: "06624A"))
+                                        .foregroundColor(.ejTextPrimary)
                                     
                                     Spacer()
                                     
@@ -88,7 +88,7 @@ struct WordListView: View {
                                         .foregroundColor(.gray.opacity(0.3))
                                 }
                                 .padding(16)
-                                .background(Color.white)
+                                .background(Color.ejCardBackground)
                                 .cornerRadius(4) // Sharp (was 12)
                                 .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 2) // Contrast
                                 .overlay(

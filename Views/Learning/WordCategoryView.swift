@@ -14,7 +14,7 @@ struct WordCategoryView: View {
     var body: some View {
         ZStack {
             // Background
-            Color(red: 0.98, green: 0.98, blue: 0.99).ignoresSafeArea()
+            Color.ejBackground.ignoresSafeArea()
             
             VStack(spacing: 0) {
                 // Header
@@ -22,9 +22,9 @@ struct WordCategoryView: View {
                     Button(action: onBack) {
                         Image(systemName: "arrow.left")
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(Color(hex: "06624A")) // Brand Green
+                            .foregroundColor(.ejTextPrimary) // Brand Green
                             .padding(12)
-                            .background(Color.white)
+                            .background(Color.ejCardBackground)
                             .clipShape(RoundedRectangle(cornerRadius: 8)) // Sharp
                             .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2) // Stronger shadow
                             .overlay(
@@ -40,7 +40,7 @@ struct WordCategoryView: View {
                 Text("What do you want to\nlearn today?")
                     .font(.system(size: 28, weight: .bold)) // Standard
                     .multilineTextAlignment(.leading)
-                    .foregroundColor(Color(hex: "06624A"))
+                    .foregroundColor(.ejTextPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 24)
                     .padding(.top, 20)
@@ -65,16 +65,16 @@ struct WordCategoryView: View {
                                     
                                     Text(category.name)
                                         .font(.system(size: 16, weight: .bold)) // Standard
-                                        .foregroundColor(Color(hex: "06624A"))
+                                        .foregroundColor(.ejTextPrimary)
                                         .multilineTextAlignment(.leading)
                                     
                                     Text("\(category.words.count) words")
                                         .font(.system(size: 13, weight: .medium)) // Standard
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(.ejTextSecondary)
                                 }
                                 .padding(16)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.white)
+                                .background(Color.ejCardBackground)
                                 .cornerRadius(4) // Sharp
                                 .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 2) // Contrast shadow
                                 .overlay(

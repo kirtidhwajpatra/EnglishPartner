@@ -12,7 +12,8 @@ class StoreKitManager: ObservableObject {
     
     // Product IDs
     private let productDict: [String: String] = [
-        "com.kirtidhwaj.EnglishJi.proMonthly": "Talk Plus"
+        "com.kirtidhwaj.EnglishJi.proMonthly": "Talk Plus",
+        "com.kirtidhwaj.EnglishJi.genderCredit": "Gender Call Credit"
     ]
     
     @Published var subscriptionExpirationDate: Date?
@@ -48,15 +49,25 @@ class StoreKitManager: ObservableObject {
     }
     
     @MainActor
-    func purchase(_ product: Product) async throws {
-        let result = try await product.purchase()
+    func purchase(_ product: Product, quantity: Int = 1) async throws {
+        let options: Set<Product.PurchaseOption> = [.quantity(quantity)]
+        let result = try await product.purchase(options: options)
         
         switch result {
         case .success(let verification):
             switch verification {
             case .verified(let transaction):
                 await transaction.finish()
+                
+                // If it's a consumable credit, add credits immediately
+                if transaction.productID == "com.kirtidhwaj.EnglishJi.genderCredit" {
+                    let purchasedQuantity = transaction.purchasedQuantity
+                    UserManager.shared.addGenderCredits(purchasedQuantity)
+                }
+                
+                // Still update subscription status
                 await updateCustomerProductStatus()
+                
             case .unverified:
                 break
             }

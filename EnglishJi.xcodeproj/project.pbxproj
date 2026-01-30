@@ -14,6 +14,8 @@
 		784D28B42EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 784D28B32EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf */; };
 		785E5A772EE8642300720C40 /* WebRTCConfig.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 785E5A762EE8640300720C40 /* WebRTCConfig.xcconfig */; };
 		786B89292F2458710068AB61 /* EnglishJi.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 786B89282F2458710068AB61 /* EnglishJi.storekit */; };
+		786B8AC72F2BC9B20068AB61 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 786B8AC62F2BC9B20068AB61 /* FirebaseStorage */; };
+		786B8ADD2F2CE6280068AB61 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 786B8ADC2F2CE6280068AB61 /* GoogleMobileAds */; };
 		787109252EE411D30002AAD5 /* EnglishJiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 787109242EE411D30002AAD5 /* EnglishJiApp.swift */; };
 		787109292EE411D40002AAD5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 787109282EE411D40002AAD5 /* Assets.xcassets */; };
 		787109B72EE744400002AAD5 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 787109B62EE744400002AAD5 /* FirebaseAuth */; };
@@ -135,8 +137,10 @@
 				78013F552EE8856800A024FB /* WebRTC.xcframework in Frameworks */,
 				787109B92EE744400002AAD5 /* FirebaseMessaging in Frameworks */,
 				78B434182F1E78A2001FBA74 /* SocketIO in Frameworks */,
+				786B8ADD2F2CE6280068AB61 /* GoogleMobileAds in Frameworks */,
 				787109B72EE744400002AAD5 /* FirebaseAuth in Frameworks */,
 				787109BC2EE744A70002AAD5 /* GoogleSignIn in Frameworks */,
+				786B8AC72F2BC9B20068AB61 /* FirebaseStorage in Frameworks */,
 				787109BE2EE744A70002AAD5 /* GoogleSignInSwift in Frameworks */,
 				78013F5D2EE903AE00A024FB /* FirebaseFirestore in Frameworks */,
 			);
@@ -145,6 +149,13 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		786B8AC52F2BC9B20068AB61 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		787109182EE411D30002AAD5 = {
 			isa = PBXGroup;
 			children = (
@@ -171,6 +182,7 @@
 				787109242EE411D30002AAD5 /* EnglishJiApp.swift */,
 				787109BF2EE747AD0002AAD5 /* GoogleService-Info.plist */,
 				784D28B32EE84C4D003F70DF /* FuturaCondensedExtraBoldNormal.ttf */,
+				786B8AC52F2BC9B20068AB61 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -211,6 +223,8 @@
 				787109BD2EE744A70002AAD5 /* GoogleSignInSwift */,
 				78013F5C2EE903AE00A024FB /* FirebaseFirestore */,
 				78B434172F1E78A2001FBA74 /* SocketIO */,
+				786B8AC62F2BC9B20068AB61 /* FirebaseStorage */,
+				786B8ADC2F2CE6280068AB61 /* GoogleMobileAds */,
 			);
 			productName = EnglishJi;
 			productReference = 787109652EE438580002AAD5 /* EnglishJi.app */;
@@ -244,6 +258,7 @@
 				787109B52EE744400002AAD5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				787109BA2EE744A70002AAD5 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				78B434162F1E78A2001FBA74 /* XCRemoteSwiftPackageReference "socket" */,
+				786B8ADB2F2CE6280068AB61 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 787109182EE411D30002AAD5;
@@ -517,6 +532,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		786B8ADB2F2CE6280068AB61 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.14.0;
+			};
+		};
 		787109B52EE744400002AAD5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -548,6 +571,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 787109B52EE744400002AAD5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		786B8AC62F2BC9B20068AB61 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 787109B52EE744400002AAD5 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+		786B8ADC2F2CE6280068AB61 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 786B8ADB2F2CE6280068AB61 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
 		};
 		787109B62EE744400002AAD5 /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;

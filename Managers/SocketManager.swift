@@ -34,7 +34,11 @@ class SocketManager: ObservableObject {
             print("🔑 Got Firebase token, connecting socket...")
             
             // Initialize Manager with auth in URL
-            let socketURL = URL(string: "http://localhost:3000")!
+            // ⚠️ Ensure AppConfig.backendURL is set to production server for release
+            guard let socketURL = URL(string: AppConfig.backendURL) else {
+                print("❌ Invalid Socket URL")
+                return
+            }
             
             self.manager = SocketIO.SocketManager(
                 socketURL: socketURL,

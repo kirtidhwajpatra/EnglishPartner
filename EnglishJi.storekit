@@ -14,7 +14,21 @@
 
   ],
   "products" : [
-
+    {
+      "displayPrice" : "1.50",
+      "familyShareable" : false,
+      "internalID" : "1234567890",
+      "localizations" : [
+        {
+          "description" : "Credit for one gender-specific call",
+          "displayName" : "Gender Call Credit",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.kirtidhwaj.EnglishJi.genderCredit",
+      "referenceName" : "Gender Call Credit",
+      "type" : "Consumable"
+    }
   ],
   "settings" : {
     "_askToBuyEnabled" : false,
